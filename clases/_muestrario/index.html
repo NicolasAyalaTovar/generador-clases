@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Muestrario de componentes</title>
+  <meta name="curso" content="Muestrario">
+  <meta name="sesion" content="Componentes">
+  <meta name="duracion" content="20">
+  <link rel="stylesheet" href="../../motor/libreta.css">
+  <script src="../../motor/simulaciones.js" defer></script>
+  <script src="../../motor/libreta.js" defer></script>
+</head>
+<body>
+<main class="escenario">
+
+  <section class="dia" data-tipo="especimen" data-min="4">
+    <div class="columnas c-60">
+      <figure class="foto">
+        <div class="foto-vacia">Pon aquí una foto propia:<br>material/fotos/coleoptera-….jpg</div>
+        <figcaption>vista dorsal, escala 5 mm</figcaption>
+      </figure>
+      <div class="pila">
+        <h2><em>Género especie</em></h2>
+        <div class="etiqueta"><dl>
+          <dt>Orden</dt><dd>Coleoptera</dd>
+          <dt>Familia</dt><dd>…</dd>
+          <dt>Localidad</dt><dd>…, Colombia</dd>
+          <dt>Fecha</dt><dd>…</dd>
+          <dt>Leg.</dt><dd>…</dd>
+          <dt>Det.</dt><dd>Nico</dd>
+        </dl></div>
+        <p class="mano paso">¿Qué rasgo te dice que es un escarabajo y no una chinche?</p>
+      </div>
+    </div>
+    <aside class="notas"><p>Ficha de espécimen: se llena con datos reales de la colección. Nunca con datos inventados.</p></aside>
+  </section>
+
+  <section class="dia" data-tipo="simulacion" data-min="8">
+    <h2>Deriva génica: el azar también evoluciona</h2>
+    <div data-sim="hardy-weinberg" data-p="0.5" data-n="20" data-gen="100" data-poblaciones="6" data-ancho="720" data-alto="420"></div>
+    <aside class="notas"><p>Bajar N a 10 y pedir “nueva corrida” varias veces. Luego subir N a 500. Pregunta: ¿por qué en poblaciones pequeñas se pierden alelos aunque no haya selección?</p></aside>
+  </section>
+
+  <section class="dia" data-tipo="simulacion" data-min="8">
+    <h2>Crecimiento poblacional de una plaga</h2>
+    <div data-sim="crecimiento" data-r="0.4" data-k="1200" data-n0="5" data-t="40" data-unidad="individuos" data-eje-x="generaciones"></div>
+    <aside class="notas"><p>Conectar con un caso de <code>material/ejemplos-colombia.md</code> (broca del café) solo con cifras verificadas.</p></aside>
+  </section>
+
+</main>
+</body>
+</html>

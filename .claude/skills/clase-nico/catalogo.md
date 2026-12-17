@@ -1,0 +1,210 @@
+# Catálogo de folios
+
+Cada folio es un `<section class="dia" data-tipo="..." data-min="n">` dentro de `<main class="escenario">`. El motor pone solo el rótulo superior: asignatura (`meta curso`) y sesión (`meta sesion`). Los minutos solo se ven en la ventana del presentador. Cualquier elemento con `class="paso"` aparece con la flecha; `data-paso="n"` agrupa elementos que aparecen juntos.
+
+Ejemplo completo y funcionando: `clases/2026-12-mitosis/index.html`.
+
+---
+
+## portada
+Limpia: solo el título.
+```html
+<section class="dia" data-tipo="portada" data-min="1">
+  <h1>Título que promete algo</h1>
+  <aside class="notas"><p>…</p></aside>
+</section>
+```
+
+## justo-a-tiempo (Novak et al., 1999)
+```html
+<section class="dia" data-tipo="justo-a-tiempo" data-min="3">
+  <h2>Lo que revisaron antes de clase</h2>
+  <div class="material-previo">
+    Material justo a tiempo
+    <b>Título de la lectura o el video</b>
+    Enlace o referencia del material
+  </div>
+  <aside class="notas"><p>Ideas y dudas más frecuentes en las respuestas previas; qué se ajusta en la clase.</p></aside>
+</section>
+```
+
+## orientadora (pregunta orientadora en dos rondas; Norman y Schmidt, 1992)
+Opción múltiple, ≥ 5 opciones, contexto cotidiano, respondible en 2 min. **Sin `data-correcta`**: la respuesta se da en el folio `respuesta`. Las dos rondas comparten `data-pregunta` y llevan las mismas opciones en el mismo orden; la ronda 2 muestra los votos de la ronda 1 bajo cada opción.
+```html
+<section class="dia" data-tipo="orientadora" data-min="4">
+  <div class="quiz" data-pregunta="clave-corta" data-ronda="1">
+    <p class="enunciado">Pregunta sobre una situación cotidiana</p>
+    <div class="opciones">
+      <button class="opcion" type="button">…</button>  <!-- 5 o 6 opciones -->
+    </div>
+  </div>
+  <aside class="notas">…</aside>
+</section>
+
+<!-- después de la discusión entre pares -->
+<section class="dia" data-tipo="orientadora" data-min="3">
+  <div class="quiz" data-pregunta="clave-corta" data-ronda="2">
+    <p class="enunciado">Otra vez: …</p>
+    <div class="opciones">…las mismas opciones…</div>
+  </div>
+  <aside class="notas">…</aside>
+</section>
+```
+Votación: clic suma un voto, clic derecho resta, doble clic en la cifra la escribe, teclas 1 a 6.
+
+## pares (discusión entre pares con reloj de arena; Schmidt, 1995; Crouch y Mazur, 2001)
+El reloj de arena se acaba exactamente en `data-seg` segundos (240 = 4 min). Clic inicia o pausa; doble clic reinicia.
+```html
+<section class="dia" data-tipo="pares" data-min="5">
+  <div class="columnas" style="grid-template-columns: 1fr 260px; gap: 60px; align-items: center; height: 100%;">
+    <div>
+      <h2>Convence a tu compañero</h2>
+      <p>Busca a alguien que haya elegido una opción distinta a la tuya.</p>
+      <p>Explícale por qué elegiste la tuya y escucha sus razones. Pueden cambiar de opinión.</p>
+    </div>
+    <div class="reloj-arena" data-seg="240"></div>
+  </div>
+  <aside class="notas">…</aside>
+</section>
+```
+
+## dato (dato impactante: abre la explicación)
+```html
+<section class="dia" data-tipo="dato" data-min="3">
+  <h2>Título corto</h2>
+  <div class="cifra" style="margin-top: 30px;">3,8 millones</div>
+  <p class="cifra-unidad">qué mide la cifra, en pocas palabras</p>
+  <p class="nota-clave">la idea principal en una frase</p>
+  <p class="cita">Autor y Autor (año)</p>
+  <aside class="notas">…</aside>
+</section>
+```
+
+## explicacion (Morales y Landa, 2004)
+Solo título + esquema (o simulación, o espacio para video o dibujo) + “Nota:” + referencia en la esquina. Lo que el docente dice va en las notas.
+```html
+<section class="dia" data-tipo="explicacion" data-min="8">
+  <h2>Título que dice la idea</h2>
+  <div class="esquema">
+    <!-- SVG que se arma por pasos, data-sim, o: -->
+    <div class="foto-vacia" style="width: 600px;">Espacio para el video o el dibujo de …</div>
+  </div>
+  <p class="nota-clave">una frase con lo que puede salir en el examen.</p>
+  <p class="cita">Autor (año)</p>
+  <aside class="notas">…</aside>
+</section>
+```
+El texto de `.nota-clave` va en minúscula inicial: el motor antepone “Nota:”.
+
+## respuesta (respuesta explícita de la pregunta orientadora)
+```html
+<section class="dia" data-tipo="respuesta" data-min="5">
+  <h2>…: respuesta correcta y por qué las demás no</h2>
+  <ol class="respuestas">
+    <li class="incorrecta"><span class="l">A</span><span>Texto de la opción<span class="por-que">Por qué no.</span></span></li>
+    <li class="correcta"><span class="l">B</span><span>Texto de la opción<span class="por-que">Por qué sí.</span></span></li>
+  </ol>
+  <p class="cita">Autor (año)</p>
+  <aside class="notas">…</aside>
+</section>
+```
+
+## pregunta-abierta (cierre que abre la siguiente sesión)
+```html
+<section class="dia" data-tipo="pregunta-abierta" data-min="4">
+  <p class="pregunta-grande">Pregunta que no se responde hoy</p>
+  <aside class="notas">…</aside>
+</section>
+```
+
+## referencias
+```html
+<section class="dia" data-tipo="referencias" data-min="0">
+  <h2>Referencias</h2>
+  <ul class="referencias"><li>Apellido, N. (año). <em>Título</em>. Editorial.</li></ul>
+  <aside class="notas">Estado de verificación en citas.md</aside>
+</section>
+```
+
+---
+
+## Folios de laboratorio y actividad
+
+### laboratorio
+```html
+<section class="dia" data-tipo="laboratorio" data-min="6">
+  <h2>Práctica: …</h2>
+  <div class="columnas c-60">
+    <ol class="protocolo"><li>…</li></ol>
+    <div class="pila">
+      <div class="etiqueta"><dl><dt>Material</dt><dd>…</dd></dl></div>
+      <div class="seguridad"><span class="mono">Precaución</span><p>…</p></div>
+    </div>
+  </div>
+  <aside class="notas">Contrastar tiempos y concentraciones con la guía oficial.</aside>
+</section>
+```
+
+### parejas (toma de datos con temporizador)
+```html
+<section class="dia" data-tipo="parejas" data-min="15">
+  <h2>…</h2>
+  <div class="columnas c-60">
+    <div>
+      <div class="roles">
+        <div class="rol"><span class="mono">Persona A</span><p>…</p></div>
+        <div class="rol"><span class="mono">Persona B</span><p>…</p></div>
+      </div>
+      <ol class="protocolo"><li>…</li></ol>
+    </div>
+    <div class="centrado"><div class="temporizador" data-seg="720"></div></div>
+  </div>
+  <aside class="notas">…</aside>
+</section>
+```
+
+### datos (datos del grupo en vivo)
+```html
+<section class="dia" data-tipo="datos" data-min="6">
+  <h2>Lo que vio el grupo</h2>
+  <div data-sim="indice-mitotico" style="grid-template-columns: 540px 1fr;">
+    <script type="application/json">
+      {"fases": [["Interfase", 0], ["Profase", 0], ["Metafase", 0], ["Anafase", 0], ["Telofase", 0]],
+       "ciclo_h": 20, "nota_ciclo": "valor de referencia de la guía"}
+    </script>
+  </div>
+  <p class="nota-clave">…</p>
+  <aside class="notas">…</aside>
+</section>
+```
+
+### especimen (ficha de espécimen)
+```html
+<section class="dia" data-tipo="especimen" data-min="4">
+  <div class="columnas c-60">
+    <figure class="foto"><img src="../../material/fotos/archivo.jpg" alt="…"><figcaption>…</figcaption></figure>
+    <div class="pila">
+      <h2><em>Género especie</em></h2>
+      <div class="etiqueta"><dl><dt>Orden</dt><dd>…</dd><dt>Localidad</dt><dd>…</dd><dt>Leg.</dt><dd>…</dd><dt>Det.</dt><dd>…</dd></dl></div>
+    </div>
+  </div>
+  <aside class="notas">…</aside>
+</section>
+```
+
+---
+
+## Simulaciones (dentro de `.esquema` en una explicación)
+```html
+<!-- crecimiento exponencial frente a logístico -->
+<div data-sim="crecimiento" data-r="0.5" data-k="1000" data-n0="10" data-t="30"
+     data-unidad="individuos" data-eje-x="generaciones"
+     data-etiqueta-regulado="con regulación" data-etiqueta-libre="sin freno"
+     data-etiqueta-k="K, capacidad de carga" data-ancho="700" data-alto="380"></div>
+
+<!-- Hardy-Weinberg con deriva -->
+<div data-sim="hardy-weinberg" data-p="0.5" data-n="30" data-gen="100" data-poblaciones="6" data-ancho="700" data-alto="380"></div>
+```
+
+## Diagramas SVG
+Clases disponibles: `membrana`, `nucleo`, `disuelto`, `cromatina`, `huso`, `placa`, `c-mat` (lacre), `c-pat` (azul), `centro` (musgo), `lbl` (rótulo mono), `anot` (anotación a mano), `flecha`. No pongas `transform` en el mismo `<g>` que lleva `paso`: envuélvelo.
