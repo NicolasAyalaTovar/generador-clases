@@ -19,5 +19,24 @@ window.BIBLIOTECA = [
         "fecha":  "2026-12",
         "folios":  18,
         "pendientes":  1
+    },
+    {
+        "carpeta":  "2026-12-mitosis-s2",
+        "titulo":  "Mitosis",
+        "curso":  "Biología celular",
+        "sesion":  "Sesión 8",
+        "macrotema":  "Mitosis",
+        "temas":  [
+                      "Meiosis I",
+                      "Meiosis II"
+                  ],
+        "primera":  false,
+        "orden":  2,
+        "duracion":  90,
+        "nivel":  "Primer semestre",
+        "rubrica":  "trabajo-clase",
+        "fecha":  "2026-12",
+        "folios":  12,
+        "pendientes":  0
     }
 ];

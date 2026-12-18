@@ -4,6 +4,7 @@
      data-sim="crecimiento"       crecimiento exponencial frente a logístico
      data-sim="hardy-weinberg"    deriva génica en varias poblaciones
      data-sim="indice-mitotico"   tabla de conteos del laboratorio, editable en vivo
+     data-sim="gametos"           combinaciones de cromosomas en los gametos (2^n) por segregación independiente
    Todo se dibuja en canvas con la paleta de la libreta; no hay dependencias.
    ============================================================ */
 (function () {
@@ -194,7 +195,7 @@
         `<p class="mono" style="font-size:12px;margin-bottom:6px">Genotipos esperados (p², 2pq, q²)</p>` +
         `<div class="barras-genotipo">${fila('AA', p * p)}${fila('Aa', 2 * p * q0)}${fila('aa', q0 * q0)}</div>` +
         `<p style="margin-top:12px">De ${k} poblaciones: <b>${fijadas}</b> fijaron A y <b>${perdidas}</b> lo perdieron.</p>` +
-        `<p class="mano">${n <= 25 ? 'Poblaciones chicas: El azar manda' : 'más grandes, más cerca de la línea'}</p>`;
+        `<p class="mano">${n <= 25 ? 'Poblaciones chicas: El azar manda' : 'Más grandes, más cerca de la línea'}</p>`;
     }
     [p0, N, G, P].forEach(i => i.addEventListener('change', correr));
     otra.addEventListener('click', correr);
@@ -261,7 +262,73 @@
     redibujos.push(calcular);
   }
 
-  const TIPOS = { crecimiento, 'hardy-weinberg': hardyWeinberg, 'indice-mitotico': indiceMitotico };
+  /* ---------- Gametos: segregación independiente (2^n) ---------- */
+  function gametos(el) {
+    const ui = estructura(el);
+    const L = lienzo(ui.grafica, +el.dataset.ancho || 560, +el.dataset.alto || 360);
+    const nMax = +el.dataset.nmax || 23;
+    const N = control(ui.controles, el.dataset.etiquetaN || 'Pares de cromosomas (n)', 1, nMax, 1, +el.dataset.n || 2);
+    const Z = casilla(ui.controles, el.dataset.etiquetaCigotos || 'Combinar con los gametos del otro progenitor', false);
+    const miles = v => v.toLocaleString('es-CO');
+
+    function dibujar() {
+      const n = +N.value, cig = Z.checked;
+      const exp = cig ? 2 * n : n;                 // log2 del número de combinaciones
+      const ymax = Math.ceil(nMax * (cig ? 2 : 1) * Math.LOG10E * Math.LN2) || 1;   // en potencias de 10
+      const { ctx, w, h } = L;
+      const a = L.a = { x: 70, y: 16, w: w - 90, h: h - 66 };
+      ctx.clearRect(0, 0, w, h); ctx.fillStyle = C.papel; ctx.fillRect(0, 0, w, h);
+      ctx.font = MONO; ctx.lineWidth = 1;
+      for (let i = 0; i <= ymax; i += Math.ceil(ymax / 7)) {
+        const y = a.y + a.h - i / ymax * a.h;
+        ctx.strokeStyle = C.linea; ctx.beginPath(); ctx.moveTo(a.x, y); ctx.lineTo(a.x + a.w, y); ctx.stroke();
+        ctx.fillStyle = C.suave; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+        ctx.fillText(i === 0 ? '1' : '10^' + i, a.x - 8, y);
+      }
+      for (let i = 1; i <= nMax; i += (nMax > 12 ? 2 : 1)) {
+        ctx.fillStyle = C.suave; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        ctx.fillText(String(i), a.x + (i - 1) / (nMax - 1 || 1) * a.w, a.y + a.h + 8);
+      }
+      ctx.strokeStyle = C.tinta; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(a.x, a.y + a.h); ctx.lineTo(a.x + a.w, a.y + a.h); ctx.stroke();
+      ctx.fillStyle = C.tinta; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      ctx.fillText('PARES DE CROMOSOMAS (n)', a.x + a.w / 2, a.y + a.h + 30);
+      ctx.save(); ctx.translate(14, a.y + a.h / 2); ctx.rotate(-Math.PI / 2); ctx.textBaseline = 'middle';
+      ctx.fillText(cig ? 'CIGOTOS POSIBLES' : 'GAMETOS POSIBLES', 0, 0); ctx.restore();
+      const px = k => a.x + (k - 1) / (nMax - 1 || 1) * a.w;
+      const py = k => a.y + a.h - (k * (cig ? 2 : 1) * Math.LOG10E * Math.LN2) / ymax * a.h;
+      // barras de 1 a nMax; las que ya se alcanzaron, en lacre
+      const bw = Math.max(4, a.w / nMax * 0.55);
+      for (let k = 1; k <= nMax; k++) {
+        ctx.fillStyle = k <= n ? C.lacre : C.linea;
+        ctx.fillRect(px(k) - bw / 2, py(k), bw, a.y + a.h - py(k));
+      }
+      ctx.fillStyle = C.tinta; ctx.beginPath(); ctx.arc(px(n), py(n), 6, 0, 2 * Math.PI); ctx.fill();
+      ctx.font = MANO; ctx.fillStyle = C.ocre; ctx.textAlign = n > nMax * 0.6 ? 'right' : 'left'; ctx.textBaseline = 'bottom';
+      ctx.fillText('2^' + exp, px(n) + (n > nMax * 0.6 ? -12 : 12), Math.max(py(n) - 6, a.y + 24));
+
+      const total = Math.pow(2, exp);
+      let combos = '';
+      if (!cig && n <= 4) {
+        const filas = [];
+        for (let m = 0; m < (1 << n); m++) {
+          let f = '';
+          for (let k = 0; k < n; k++) f += `<span style="display:inline-block;width:14px;height:22px;margin-right:3px;border-radius:7px;background:${(m >> k) & 1 ? C.azul : C.lacre}"></span>`;
+          filas.push(`<span style="display:inline-block;margin:0 12px 6px 0">${f}</span>`);
+        }
+        combos = `<div style="margin-top:8px">${filas.join('')}</div>`;
+      }
+      ui.lectura.innerHTML =
+        `<p>Con <b>${n}</b> par(es): <b>${miles(total)}</b> ${cig ? 'cigotos' : 'gametos'} distintos.</p>` + combos +
+        `<p class="mano">${n === 23 ? (cig ? 'Y sin contar el entrecruzamiento' : 'Así de único es cada gameto humano') : (n <= 4 && !cig ? 'Rojo: Materno · Azul: Paterno' : 'Mueve n hasta 23')}</p>`;
+    }
+    N.addEventListener('input', dibujar);
+    Z.addEventListener('change', dibujar);
+    dibujar();
+    redibujos.push(dibujar);
+  }
+
+  const TIPOS = { crecimiento, 'hardy-weinberg': hardyWeinberg, 'indice-mitotico': indiceMitotico, gametos };
 
   window.LibretaSims = {
     montarTodo(raiz) {

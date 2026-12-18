@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mitosis · Meiosis I y II · Biología celular</title>
+  <meta name="curso" content="Biología celular">
+  <meta name="sesion" content="Sesión 8">
+  <meta name="macrotema" content="Mitosis">
+  <meta name="temas" content="Meiosis I; Meiosis II">
+  <meta name="primera" content="no">
+  <meta name="orden" content="2">
+  <meta name="duracion" content="90">
+  <meta name="nivel" content="Primer semestre">
+  <meta name="rubrica" content="trabajo-clase">
+  <meta name="fecha" content="2026-12">
+  <link rel="stylesheet" href="../../motor/libreta.css">
+  <script src="../../motor/simulaciones.js" defer></script>
+  <script src="../../rubricas/banco.js" defer></script>
+  <script src="../../motor/libreta.js" defer></script>
+</head>
+<body>
+<main class="escenario">
+
+  <!-- 01 · PORTADA · 1 min -->
+  <section class="dia" data-tipo="portada" data-min="1">
+    <h1>Mitosis</h1>
+    <ul class="temas-sesion">
+      <li>Meiosis I</li>
+      <li>Meiosis II</li>
+    </ul>
+    <aside class="notas">
+      <p>Retomar la pregunta abierta de la sesión anterior: “Si la mitosis produce copias idénticas con 46 cromosomas, ¿cómo se forman óvulos y espermatozoides con solo 23?”. Escuchar dos o tres hipótesis y anotarlas en el tablero; al final de la clase se contrastan.</p>
+    </aside>
+  </section>
+
+  <!-- 02 · DATO CURIOSO · 3 min -->
+  <section class="dia" data-tipo="dato" data-min="3">
+    <h2>Cada gameto que formas es casi irrepetible</h2>
+    <div class="cifra" style="margin-top: 30px;">8,4 millones</div>
+    <p class="cifra-unidad">de combinaciones posibles de cromosomas en un óvulo o un espermatozoide humano</p>
+    <p class="nota-clave">Solo por cómo se reparten los 23 pares de cromosomas en la meiosis, una persona puede formar 2<sup>23</sup> gametos distintos.</p>
+    <p class="cita">Urry et al. (2020)</p>
+    <aside class="notas">
+      <p>La cifra es 2<sup>23</sup> = 8 388 608. Preguntar: ¿Por qué dos hermanos de los mismos padres no son idénticos? Dejar la pregunta abierta; la respuesta es esta clase.</p>
+      <p>No explicar todavía de dónde sale el 2<sup>23</sup>: Se construye en el folio 08 con la simulación.</p>
+    </aside>
+  </section>
+
+  <!-- 03 · EXPLICACIÓN: VISTA GENERAL · 6 min -->
+  <section class="dia" data-tipo="explicacion" data-min="6">
+    <h2>De 2n a n en dos divisiones</h2>
+    <div class="esquema">
+      <svg class="diagrama-svg" viewBox="0 0 1000 340" width="1000" aria-label="Vista general de la meiosis">
+        <defs>
+          <g id="xL"><rect x="-3.5" y="-17" width="7" height="34" rx="3.5" transform="rotate(16)"/><rect x="-3.5" y="-17" width="7" height="34" rx="3.5" transform="rotate(-16)"/></g>
+          <g id="xC"><rect x="-3.5" y="-11" width="7" height="22" rx="3.5" transform="rotate(20)"/><rect x="-3.5" y="-11" width="7" height="22" rx="3.5" transform="rotate(-20)"/></g>
+          <rect id="iL" x="-3.5" y="-17" width="7" height="34" rx="3.5"/>
+          <rect id="iC" x="-3.5" y="-11" width="7" height="22" rx="3.5"/>
+        </defs>
+        <g class="paso" data-paso="1">
+          <circle class="membrana" cx="120" cy="150" r="85"/>
+          <use href="#xL" x="95" y="135" class="c-mat"/>
+          <use href="#xL" x="125" y="130" class="c-pat"/>
+          <use href="#xC" x="108" y="180" class="c-mat"/>
+          <use href="#xC" x="140" y="172" class="c-pat"/>
+          <text class="lbl" x="120" y="270">CÉLULA 2n = 4</text>
+          <text class="anot" x="120" y="302">ADN ya copiado</text>
+        </g>
+        <g class="paso" data-paso="2">
+          <text class="flecha" x="258" y="160">›</text>
+          <text class="anot" x="258" y="118">meiosis I</text>
+          <circle class="membrana" cx="400" cy="92" r="62"/>
+          <use href="#xL" x="388" y="90" class="c-mat"/>
+          <use href="#xC" x="414" y="96" class="c-pat"/>
+          <circle class="membrana" cx="400" cy="218" r="62"/>
+          <use href="#xL" x="388" y="216" class="c-pat"/>
+          <use href="#xC" x="414" y="222" class="c-mat"/>
+          <text class="lbl" x="400" y="306">DOS CÉLULAS n = 2</text>
+        </g>
+        <g class="paso" data-paso="3">
+          <text class="flecha" x="548" y="160">›</text>
+          <text class="anot" x="548" y="118">meiosis II</text>
+          <circle class="membrana" cx="680" cy="92" r="46"/><use href="#iL" x="670" y="92" class="c-mat"/><use href="#iC" x="690" y="96" class="c-pat"/>
+          <circle class="membrana" cx="790" cy="92" r="46"/><use href="#iL" x="780" y="92" class="c-mat"/><use href="#iC" x="800" y="96" class="c-pat"/>
+          <circle class="membrana" cx="680" cy="218" r="46"/><use href="#iL" x="670" y="218" class="c-pat"/><use href="#iC" x="690" y="222" class="c-mat"/>
+          <circle class="membrana" cx="790" cy="218" r="46"/><use href="#iL" x="780" y="218" class="c-pat"/><use href="#iC" x="800" y="222" class="c-mat"/>
+          <text class="lbl" x="735" y="306">CUATRO CÉLULAS n = 2</text>
+          <text class="anot" x="915" y="160">gametos</text>
+        </g>
+      </svg>
+    </div>
+    <p class="nota-clave">La meiosis hace dos divisiones seguidas después de una sola copia del ADN: De una célula 2n salen cuatro células n.</p>
+    <p class="cita">Urry et al. (2020)</p>
+    <aside class="notas">
+      <p>Paso 1: Misma célula del final de la clase pasada (2n = 4, ya copiada en la fase S). Rojo es la copia materna y azul la paterna de cada par.</p>
+      <p>Paso 2: Preguntar antes de mostrar: “Si queremos la mitad de cromosomas, ¿qué conviene separar?”. Paso 3: Una segunda división sin volver a copiar el ADN.</p>
+      <p>Error frecuente: Pensar que la meiosis es “una mitosis que se hace dos veces”. La diferencia está en qué se separa en cada división (folios siguientes).</p>
+    </aside>
+  </section>
+
+  <!-- 04 · EXPLICACIÓN: MEIOSIS I · 14 min -->
+  <section class="dia" data-tipo="explicacion" data-min="14">
+    <h2>Meiosis I: Se separan los homólogos</h2>
+    <div class="esquema">
+      <svg class="diagrama-svg" viewBox="0 0 1000 330" width="1000" aria-label="Fases de la meiosis I">
+        <defs>
+          <g id="mxL"><rect x="-3.5" y="-17" width="7" height="34" rx="3.5" transform="rotate(16)"/><rect x="-3.5" y="-17" width="7" height="34" rx="3.5" transform="rotate(-16)"/></g>
+          <g id="mxC"><rect x="-3.5" y="-11" width="7" height="22" rx="3.5" transform="rotate(20)"/><rect x="-3.5" y="-11" width="7" height="22" rx="3.5" transform="rotate(-20)"/></g>
+        </defs>
+        <g class="paso" data-paso="1">
+          <circle class="membrana" cx="120" cy="150" r="88"/>
+          <circle class="nucleo disuelto" cx="120" cy="150" r="58"/>
+          <use href="#mxL" x="108" y="128" class="c-mat"/>
+          <use href="#mxL" x="128" y="128" class="c-pat"/>
+          <use href="#mxC" x="110" y="178" class="c-mat"/>
+          <use href="#mxC" x="128" y="178" class="c-pat"/>
+          <text class="lbl" x="120" y="268">PROFASE I</text>
+          <text class="anot" x="120" y="300">los pares se juntan</text>
+        </g>
+        <g class="paso" data-paso="2">
+          <text class="flecha" x="245" y="160">›</text>
+          <circle class="membrana" cx="370" cy="150" r="88"/>
+          <line class="placa" x1="370" y1="70" x2="370" y2="230"/>
+          <path class="huso" d="M292 150 L352 120 M292 150 L352 180 M448 150 L388 120 M448 150 L388 180"/>
+          <use href="#mxL" x="356" y="120" class="c-mat"/>
+          <use href="#mxL" x="384" y="120" class="c-pat"/>
+          <use href="#mxC" x="356" y="180" class="c-pat"/>
+          <use href="#mxC" x="384" y="180" class="c-mat"/>
+          <g class="centro"><circle cx="292" cy="150" r="5"/><circle cx="448" cy="150" r="5"/></g>
+          <text class="lbl" x="370" y="268">METAFASE I</text>
+          <text class="anot" x="370" y="300">en parejas, en el ecuador</text>
+        </g>
+        <g class="paso" data-paso="3">
+          <text class="flecha" x="495" y="160">›</text>
+          <ellipse class="membrana" cx="620" cy="150" rx="105" ry="80"/>
+          <path class="huso" d="M530 150 L566 125 M530 150 L566 178 M710 150 L674 125 M710 150 L674 178"/>
+          <use href="#mxL" x="572" y="125" class="c-mat"/>
+          <use href="#mxC" x="572" y="178" class="c-pat"/>
+          <use href="#mxL" x="668" y="125" class="c-pat"/>
+          <use href="#mxC" x="668" y="178" class="c-mat"/>
+          <g class="centro"><circle cx="530" cy="150" r="5"/><circle cx="710" cy="150" r="5"/></g>
+          <text class="lbl" x="620" y="268">ANAFASE I</text>
+          <text class="anot" x="620" y="300">cada X va entera a un polo</text>
+        </g>
+        <g class="paso" data-paso="4">
+          <text class="flecha" x="745" y="160">›</text>
+          <circle class="membrana" cx="826" cy="150" r="46"/>
+          <circle class="membrana" cx="918" cy="150" r="46"/>
+          <use href="#mxL" x="816" y="142" class="c-mat"/>
+          <use href="#mxC" x="838" y="160" class="c-pat"/>
+          <use href="#mxL" x="908" y="142" class="c-pat"/>
+          <use href="#mxC" x="930" y="160" class="c-mat"/>
+          <text class="lbl" x="872" y="268">TELOFASE I</text>
+          <text class="anot" x="872" y="300">dos células n</text>
+        </g>
+      </svg>
+    </div>
+    <p class="nota-clave">En la meiosis I se separan los cromosomas homólogos; por eso cada célula hija queda con la mitad (n).</p>
+    <p class="cita">Urry et al. (2020)</p>
+    <aside class="notas">
+      <p>Profase I: Los homólogos (el largo rojo con el largo azul, el corto rojo con el corto azul) se aparean a lo largo; aquí ocurre el entrecruzamiento (folio siguiente).</p>
+      <p>Metafase I: Comparar con la metafase de la mitosis de la clase pasada. Allá los cromosomas se alineaban uno por uno; aquí, en parejas. Señalar que el par corto quedó con el azul a la izquierda: Cada par se orienta al azar.</p>
+      <p>Anafase I: Cada cromosoma se va completo, con sus dos cromátidas. Pedir que cuenten centrómeros en cada polo: Dos. Por eso ya es n.</p>
+      <p>Error frecuente: Decir que en anafase I “se separan las cromátidas”. Eso es anafase II y mitosis.</p>
+    </aside>
+  </section>
+
+  <!-- 05 · EXPLICACIÓN: ENTRECRUZAMIENTO · 7 min -->
+  <section class="dia" data-tipo="explicacion" data-min="7">
+    <h2>Entrecruzamiento: Los homólogos intercambian pedazos</h2>
+    <div class="esquema">
+      <svg class="diagrama-svg" viewBox="0 0 900 330" width="880" aria-label="Entrecruzamiento entre cromosomas homólogos">
+        <g class="paso" data-paso="1">
+          <rect x="150" y="50" width="14" height="190" rx="7" class="c-mat"/>
+          <rect x="168" y="50" width="14" height="190" rx="7" class="c-mat"/>
+          <rect x="198" y="50" width="14" height="190" rx="7" class="c-pat"/>
+          <rect x="216" y="50" width="14" height="190" rx="7" class="c-pat"/>
+          <text class="lbl" x="190" y="275">UN PAR DE HOMÓLOGOS</text>
+          <text class="anot" x="190" y="305">cuatro cromátidas</text>
+        </g>
+        <g class="paso" data-paso="2">
+          <path d="M175 90 C 185 100, 195 110, 205 120" stroke="#2a2119" stroke-width="2" fill="none"/>
+          <path d="M205 90 C 195 100, 185 110, 175 120" stroke="#2a2119" stroke-width="2" fill="none"/>
+          <circle cx="190" cy="105" r="18" fill="none" stroke="#b07d23" stroke-width="2" stroke-dasharray="4 4"/>
+          <text class="anot" x="290" y="100">quiasma</text>
+        </g>
+        <g class="paso" data-paso="3">
+          <text class="flecha" x="420" y="160">›</text>
+          <rect x="560" y="50" width="14" height="190" rx="7" class="c-mat"/>
+          <rect x="590" y="50" width="14" height="190" rx="7" class="c-mat"/>
+          <rect x="590" y="50" width="14" height="58" rx="7" class="c-pat"/>
+          <rect x="640" y="50" width="14" height="190" rx="7" class="c-pat"/>
+          <rect x="640" y="50" width="14" height="58" rx="7" class="c-mat"/>
+          <rect x="670" y="50" width="14" height="190" rx="7" class="c-pat"/>
+          <text class="lbl" x="622" y="275">DESPUÉS DEL ENTRECRUZAMIENTO</text>
+          <text class="anot" x="760" y="80">recombinantes</text>
+          <path d="M710 86 L 660 80 M710 86 L 612 80" stroke="#b07d23" stroke-width="1.5" fill="none"/>
+        </g>
+      </svg>
+    </div>
+    <p class="nota-clave">En la profase I los homólogos intercambian segmentos: Cada cromátida recombinante mezcla genes maternos y paternos.</p>
+    <p class="cita">Urry et al. (2020)</p>
+    <aside class="notas">
+      <p>Paso 1: Las dos cromátidas rojas son hermanas (copias idénticas); las azules también. Paso 2: Una roja y una azul se cruzan en un quiasma y se cortan en el mismo punto.</p>
+      <p>Paso 3: Quedan dos cromátidas recombinantes. Preguntar: ¿Las cromátidas hermanas siguen siendo idénticas después del entrecruzamiento? No: Por eso las cuatro células de la meiosis son distintas.</p>
+      <p>Para quien pregunte por la frecuencia: Cada par de homólogos suele tener al menos un entrecruzamiento; no dar cifras sin la fuente a mano.</p>
+    </aside>
+  </section>
+
+  <!-- 06 · EXPLICACIÓN: MEIOSIS II · 7 min -->
+  <section class="dia" data-tipo="explicacion" data-min="7">
+    <h2>Meiosis II: Una mitosis con la mitad</h2>
+    <div class="esquema">
+      <svg class="diagrama-svg" viewBox="0 0 1000 340" width="1000" aria-label="Fases de la meiosis II">
+        <defs>
+          <g id="nxL"><rect x="-3.5" y="-17" width="7" height="34" rx="3.5" transform="rotate(16)"/><rect x="-3.5" y="-17" width="7" height="34" rx="3.5" transform="rotate(-16)"/></g>
+          <g id="nxC"><rect x="-3.5" y="-11" width="7" height="22" rx="3.5" transform="rotate(20)"/><rect x="-3.5" y="-11" width="7" height="22" rx="3.5" transform="rotate(-20)"/></g>
+          <rect id="niL" x="-3.5" y="-17" width="7" height="34" rx="3.5"/>
+          <rect id="niC" x="-3.5" y="-11" width="7" height="22" rx="3.5"/>
+        </defs>
+        <g class="paso" data-paso="1">
+          <circle class="membrana" cx="170" cy="90" r="56"/>
+          <line class="placa" x1="170" y1="40" x2="170" y2="140"/>
+          <use href="#nxL" x="170" y="74" class="c-mat" transform="rotate(90 170 74)"/>
+          <use href="#nxC" x="170" y="108" class="c-pat" transform="rotate(90 170 108)"/>
+          <circle class="membrana" cx="170" cy="215" r="56"/>
+          <line class="placa" x1="170" y1="165" x2="170" y2="265"/>
+          <use href="#nxL" x="170" y="199" class="c-pat" transform="rotate(90 170 199)"/>
+          <use href="#nxC" x="170" y="233" class="c-mat" transform="rotate(90 170 233)"/>
+          <text class="lbl" x="170" y="300">METAFASE II</text>
+          <text class="anot" x="170" y="328">uno por uno, en el ecuador</text>
+        </g>
+        <g class="paso" data-paso="2">
+          <text class="flecha" x="320" y="160">›</text>
+          <ellipse class="membrana" cx="500" cy="90" rx="78" ry="50"/>
+          <use href="#niL" x="462" y="80" class="c-mat" transform="rotate(90 462 80)"/>
+          <use href="#niC" x="462" y="104" class="c-pat" transform="rotate(90 462 104)"/>
+          <use href="#niL" x="538" y="80" class="c-mat" transform="rotate(90 538 80)"/>
+          <use href="#niC" x="538" y="104" class="c-pat" transform="rotate(90 538 104)"/>
+          <ellipse class="membrana" cx="500" cy="215" rx="78" ry="50"/>
+          <use href="#niL" x="462" y="205" class="c-pat" transform="rotate(90 462 205)"/>
+          <use href="#niC" x="462" y="229" class="c-mat" transform="rotate(90 462 229)"/>
+          <use href="#niL" x="538" y="205" class="c-pat" transform="rotate(90 538 205)"/>
+          <use href="#niC" x="538" y="229" class="c-mat" transform="rotate(90 538 229)"/>
+          <text class="lbl" x="500" y="300">ANAFASE II</text>
+          <text class="anot" x="500" y="328">se separan las hermanas</text>
+        </g>
+        <g class="paso" data-paso="3">
+          <text class="flecha" x="650" y="160">›</text>
+          <circle class="membrana" cx="770" cy="90" r="40"/><use href="#niL" x="762" y="90" class="c-mat"/><use href="#niC" x="782" y="94" class="c-pat"/>
+          <circle class="membrana" cx="866" cy="90" r="40"/><use href="#niL" x="858" y="90" class="c-mat"/><use href="#niC" x="878" y="94" class="c-pat"/>
+          <circle class="membrana" cx="770" cy="215" r="40"/><use href="#niL" x="762" y="215" class="c-pat"/><use href="#niC" x="782" y="219" class="c-mat"/>
+          <circle class="membrana" cx="866" cy="215" r="40"/><use href="#niL" x="858" y="215" class="c-pat"/><use href="#niC" x="878" y="219" class="c-mat"/>
+          <text class="lbl" x="818" y="300">TELOFASE II</text>
+          <text class="anot" x="818" y="328">cuatro células n</text>
+        </g>
+      </svg>
+    </div>
+    <p class="nota-clave">La meiosis II separa las cromátidas hermanas, como una mitosis, y deja cuatro células n distintas entre sí.</p>
+    <p class="cita">Urry et al. (2020)</p>
+    <aside class="notas">
+      <p>No hay fase S entre la meiosis I y la II: El ADN no se vuelve a copiar. Por eso el número de cromosomas no cambia en esta división (n sigue siendo 2), pero cada cromosoma queda con una sola cromátida.</p>
+      <p>El dibujo simplifica: Con el entrecruzamiento del folio anterior, las cuatro células tendrían cromátidas con pedazos rojos y azules. Pedir a alguien que pase al tablero a colorear cómo quedarían.</p>
+      <p>Error frecuente: Creer que la meiosis II reduce otra vez a la mitad. Lo que se reduce es la cantidad de ADN por cromosoma, no el número de cromosomas.</p>
+    </aside>
+  </section>
+
+  <!-- 07 · EXPLICACIÓN: COMPARACIÓN · 6 min -->
+  <section class="dia" data-tipo="explicacion" data-min="6">
+    <h2>Mitosis y meiosis, lado a lado</h2>
+    <div class="esquema" style="height: 400px;">
+      <table class="tabla-datos" style="font-size: 26px; line-height: 1.7; max-width: 1000px;">
+        <thead><tr><th>Característica</th><th>Mitosis</th><th>Meiosis</th></tr></thead>
+        <tbody>
+          <tr class="paso"><td>Divisiones después de copiar el ADN</td><td>Una</td><td>Dos</td></tr>
+          <tr class="paso"><td>Células que produce</td><td>Dos</td><td>Cuatro</td></tr>
+          <tr class="paso"><td>Cromosomas en cada hija</td><td>2n, igual que la madre</td><td>n, la mitad</td></tr>
+          <tr class="paso"><td>¿Hijas idénticas?</td><td>Sí</td><td>No</td></tr>
+          <tr class="paso"><td>Apareamiento y entrecruzamiento</td><td>No</td><td>Sí, en la profase I</td></tr>
+          <tr class="paso"><td>Para qué sirve</td><td>Crecer, reparar, renovar</td><td>Formar gametos</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="nota-clave">Mitosis: Dos células idénticas 2n. Meiosis: Cuatro células distintas n.</p>
+    <p class="cita">Urry et al. (2020)</p>
+    <aside class="notas">
+      <p>Antes de mostrar cada fila, pedir al grupo que la complete en voz alta. Esta tabla es candidata segura para el parcial.</p>
+      <p>Volver a la herida de la clase pasada: ¿Qué división cerró la herida? ¿Por qué no pudo ser la meiosis?</p>
+    </aside>
+  </section>
+
+  <!-- 08 · EXPLICACIÓN: SIMULACIÓN DE GAMETOS · 10 min -->
+  <section class="dia" data-tipo="explicacion" data-min="10">
+    <h2>¿Cuántos gametos distintos puedes formar?</h2>
+    <div class="esquema" style="height: 410px;">
+      <div data-sim="gametos" data-n="2" data-nmax="23" data-ancho="600" data-alto="380"></div>
+    </div>
+    <p class="nota-clave">Con n pares de cromosomas hay 2<sup>n</sup> combinaciones; en humanos, 2<sup>23</sup> ≈ 8,4 millones, sin contar el entrecruzamiento.</p>
+    <p class="cita">Urry et al. (2020)</p>
+    <aside class="notas">
+      <p>Empezar con n = 1, 2 y 3 y pedir que predigan cuántas combinaciones habrá antes de mover el control. Con n ≤ 4 aparecen todas las combinaciones dibujadas (rojo: Materno; azul: Paterno). Es la orientación al azar de la metafase I.</p>
+      <p>Luego llevar n a 23 y activar “Combinar con los gametos del otro progenitor”: 2<sup>46</sup> ≈ 70 billones de cigotos posibles, más que todas las personas que han existido. Con el entrecruzamiento son aún más.</p>
+      <p>Volver al dato del folio 02 y a la pregunta de los hermanos.</p>
+    </aside>
+  </section>
+
+  <!-- 09 · RÚBRICA · 2 min -->
+  <section class="dia" data-tipo="rubrica" data-min="2" data-rubrica="trabajo-clase">
+    <h2>Así se evaluará el taller</h2>
+    <aside class="notas">
+      <p>Mostrar los criterios antes de empezar el taller: Conocerlos desde el inicio orienta el trabajo (Barrón Tirado, 2005). Insistir en la argumentación: Cada pareja debe poder explicar por qué mueve cada cromosoma.</p>
+    </aside>
+  </section>
+
+  <!-- 10 · TALLER EN PAREJAS · 30 min -->
+  <section class="dia" data-tipo="parejas" data-min="30">
+    <h2>Taller: Arma la meiosis con plastilina</h2>
+    <div class="columnas c-60">
+      <div>
+        <div class="roles">
+          <div class="rol"><span class="mono">Persona A · mueve</span><p>Mueve los cromosomas en cada fase.</p></div>
+          <div class="rol"><span class="mono">Persona B · narra</span><p>Explica qué pasa y lo dibuja en el cuaderno.</p></div>
+        </div>
+        <ol class="protocolo">
+          <li>Hagan 2n = 4: Un par largo y un par corto, cada par con un color de cada progenitor.</li>
+          <li>Copien cada cromosoma (fase S) y unan las copias por el centro.</li>
+          <li>Meiosis I: Apareen, intercambien un pedazo y separen los homólogos.</li>
+          <li>Meiosis II: Separen las hermanas hasta tener cuatro células.</li>
+          <li>Cambien de rol y repitan con otra orientación en la metafase I.</li>
+        </ol>
+      </div>
+      <div class="centrado"><div class="temporizador" data-seg="1200"></div></div>
+    </div>
+    <aside class="notas">
+      <p>Materiales por pareja: Plastilina de dos colores y dos hojas blancas como “células”. Si no hay plastilina, sirven limpiapipas o tiras de papel de colores.</p>
+      <p>5 min para organizar, 20 min de taller con el temporizador (clic para iniciar) y 5 min para que dos parejas muestren su resultado, una con cada orientación de la metafase I. Al pasar por las mesas, preguntar: ¿Cuántos centrómeros hay en cada célula? ¿Qué se separó en esta división?</p>
+      <p>Errores que se ven en el taller: Volver a copiar los cromosomas entre la meiosis I y la II, y separar cromátidas en la anafase I.</p>
+    </aside>
+  </section>
+
+  <!-- 11 · PREGUNTA ABIERTA · 4 min -->
+  <section class="dia" data-tipo="pregunta-abierta" data-min="4">
+    <p class="pregunta-grande">Si en la meiosis un par de cromosomas no se separa, ¿qué le pasa al gameto y a quien nazca de él?</p>
+    <aside class="notas">
+      <p>No responder. Volver a las hipótesis del inicio de la clase sobre los 23 cromosomas y tachar las que ya no se sostienen.</p>
+      <p>La pregunta abre la siguiente sesión (errores de la meiosis: No disyunción). Pedir que la piensen con su modelo de plastilina: ¿Qué pasa si en la anafase I los dos cromosomas cortos se van al mismo polo?</p>
+    </aside>
+  </section>
+
+  <!-- 12 · REFERENCIAS · 0 min -->
+  <section class="dia" data-tipo="referencias" data-min="0">
+    <h2>Referencias</h2>
+    <ul class="referencias">
+      <li>Urry, L. A., Cain, M. L., Wasserman, S. A., Minorsky, P. V. y Orr, R. B. (2020). <em>Campbell biology</em> (12.ª ed.). Pearson.</li>
+    </ul>
+    <aside class="notas"><p>Estado de verificación en citas.md. Las referencias de evaluación de la rúbrica están en el banco de rúbricas.</p></aside>
+  </section>
+
+</main>
+</body>
+</html>

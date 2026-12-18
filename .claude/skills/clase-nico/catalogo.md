@@ -228,7 +228,12 @@ Folio solo de texto: el motor lo centra en la hoja.
 
 <!-- Hardy-Weinberg con deriva -->
 <div data-sim="hardy-weinberg" data-p="0.5" data-n="30" data-gen="100" data-poblaciones="6" data-ancho="700" data-alto="380"></div>
+
+<!-- gametos posibles por segregación independiente (2^n); con n ≤ 4 dibuja todas las combinaciones;
+     la casilla combina con el otro progenitor (cigotos, 2^2n). Ejemplo: clases/2026-12-mitosis-s2, folio 08 -->
+<div data-sim="gametos" data-n="2" data-nmax="23" data-ancho="600" data-alto="380"></div>
 ```
+Las simulaciones de datos del laboratorio (`indice-mitotico`) están en el folio `datos`.
 
 ## Diagramas SVG
 Clases disponibles: `membrana`, `nucleo`, `disuelto`, `cromatina`, `huso`, `placa`, `c-mat` (lacre), `c-pat` (azul), `centro` (musgo), `lbl` (rótulo mono), `anot` (anotación a mano), `flecha`. No pongas `transform` en el mismo `<g>` que lleva `paso`: envuélvelo.
