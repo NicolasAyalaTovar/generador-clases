@@ -1,8 +1,8 @@
 ﻿<#
   Exporta una clase a PDF con Chrome o Edge sin abrir ventanas.
   Uso:
-    powershell -ExecutionPolicy Bypass -File scripts/exportar-pdf.ps1 clases/2026-12-mitosis
-    powershell -ExecutionPolicy Bypass -File scripts/exportar-pdf.ps1 clases/2026-12-mitosis -Notas
+    powershell -ExecutionPolicy Bypass -File scripts/exportar-pdf.ps1 clases/2026-12-mitosis-s1
+    powershell -ExecutionPolicy Bypass -File scripts/exportar-pdf.ps1 clases/2026-12-mitosis-s1 -Notas
 #>
 param(
   [Parameter(Mandatory = $true)][string]$Clase,

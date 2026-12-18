@@ -6,11 +6,17 @@
   <title>Mitosis · Biología celular</title>
   <meta name="curso" content="Biología celular">
   <meta name="sesion" content="Sesión 7">
-  <meta name="macrotema" content="Mitosis · inicio del macrotema">
+  <meta name="macrotema" content="Mitosis">
+  <meta name="temas" content="Ciclo celular; Fases de la mitosis; Puntos de control">
+  <meta name="primera" content="si">
+  <meta name="orden" content="1">
   <meta name="duracion" content="90">
-  <meta name="nivel" content="primer semestre">
+  <meta name="nivel" content="Primer semestre">
+  <meta name="rubrica" content="informe-laboratorio">
+  <meta name="fecha" content="2026-12">
   <link rel="stylesheet" href="../../motor/libreta.css">
   <script src="../../motor/simulaciones.js" defer></script>
+  <script src="../../rubricas/banco.js" defer></script>
   <script src="../../motor/libreta.js" defer></script>
 </head>
 <body>
@@ -18,7 +24,7 @@
 
   <!-- 01 · PORTADA · 1 min -->
   <section class="dia" data-tipo="portada" data-min="1">
-    <h1>Mitosis: cómo una célula se vuelve dos sin perder nada</h1>
+    <h1>Mitosis: Cómo una célula se vuelve dos sin perder nada</h1>
     <aside class="notas">
       <p>Saludo corto. Hoy inicia el macrotema de mitosis; esta es su primera sesión.</p>
     </aside>
@@ -33,7 +39,7 @@
       Lectura o video, con su enlace. Escríbelo aquí antes de la sesión.
     </div>
     <aside class="notas">
-      <p>Componente justo a tiempo (Novak et al., 1999): las respuestas a la asignación previa permiten ajustar la clase a lo que el grupo entiende.</p>
+      <p>Componente justo a tiempo (Novak et al., 1999): Las respuestas a la asignación previa permiten ajustar la clase a lo que el grupo entiende.</p>
       <p>Antes de la sesión, leer las respuestas y anotar aquí las dos ideas que más se repitieron y la duda más común. Si una duda es muy frecuente, dedicarle más minutos en los folios de explicación.</p>
     </aside>
   </section>
@@ -48,7 +54,7 @@
         <button class="opcion" type="button">Las células que quedaron se estiraron hasta cubrir el espacio</button>
         <button class="opcion" type="button">Se formaron a partir de las proteínas de los alimentos</button>
         <button class="opcion" type="button">Varias células de la piel se fusionaron en una sola más grande</button>
-        <button class="opcion" type="button">No hubo células nuevas: las dañadas se repararon solas</button>
+        <button class="opcion" type="button">No hubo células nuevas: Las dañadas se repararon solas</button>
       </div>
     </div>
     <aside class="notas">
@@ -69,8 +75,8 @@
       <div class="reloj-arena" data-seg="240"></div>
     </div>
     <aside class="notas">
-      <p>Iniciar el reloj de arena con un clic: se acaba exactamente a los 4 minutos. Mientras tanto, caminar entre los grupos y escuchar argumentos, sin dar la respuesta.</p>
-      <p>Schmidt (1995): al defender y ajustar ideas frente a otros, los estudiantes razonan de lo particular a lo general y organizan mejor su pensamiento. Crouch y Mazur (2001): este es el núcleo de la instrucción por pares; la discusión funciona mejor cuando en la primera ronda acertó entre el 35 % y el 70 % del grupo.</p>
+      <p>Iniciar el reloj de arena con un clic: Se acaba exactamente a los 4 minutos. Mientras tanto, caminar entre los grupos y escuchar argumentos, sin dar la respuesta.</p>
+      <p>Schmidt (1995): Al defender y ajustar ideas frente a otros, los estudiantes razonan de lo particular a lo general y organizan mejor su pensamiento. Crouch y Mazur (2001): Este es el núcleo de la instrucción por pares; la discusión funciona mejor cuando en la primera ronda acertó entre el 35 % y el 70 % del grupo.</p>
     </aside>
   </section>
 
@@ -84,12 +90,12 @@
         <button class="opcion" type="button">Las células que quedaron se estiraron hasta cubrir el espacio</button>
         <button class="opcion" type="button">Se formaron a partir de las proteínas de los alimentos</button>
         <button class="opcion" type="button">Varias células de la piel se fusionaron en una sola más grande</button>
-        <button class="opcion" type="button">No hubo células nuevas: las dañadas se repararon solas</button>
+        <button class="opcion" type="button">No hubo células nuevas: Las dañadas se repararon solas</button>
       </div>
     </div>
     <aside class="notas">
-      <p>Nueva votación. Cada opción muestra abajo cuántos votos tuvo en la primera ronda: comentar en voz alta hacia dónde se movió el grupo.</p>
-      <p>Todavía no dar la respuesta: se resuelve explícitamente en el folio 11, después de la explicación.</p>
+      <p>Nueva votación. Cada opción muestra abajo cuántos votos tuvo en la primera ronda: Comentar en voz alta hacia dónde se movió el grupo.</p>
+      <p>Todavía no dar la respuesta: Se resuelve explícitamente en el folio 11, después de la explicación.</p>
     </aside>
   </section>
 
@@ -98,7 +104,7 @@
     <h2>Mientras lees esto, tu cuerpo fabrica células</h2>
     <div class="cifra" style="margin-top: 30px;">3,8 millones</div>
     <p class="cifra-unidad">de células nuevas cada segundo</p>
-    <p class="nota-clave">tu cuerpo renueva millones de células por segundo, sobre todo de la sangre y del intestino, y casi todas nacen por división celular.</p>
+    <p class="nota-clave">Tu cuerpo renueva millones de células por segundo, sobre todo de la sangre y del intestino, y casi todas nacen por división celular.</p>
     <p class="cita">Sender y Milo (2021)</p>
     <aside class="notas">
       <p>Hacer la cuenta con el grupo: 90 min son 5400 s; 5400 × 3,8 millones ≈ 20 500 millones de células durante la clase.</p>
@@ -132,12 +138,12 @@
         </g>
       </svg>
     </div>
-    <p class="nota-clave">antes de dividirse, la célula copia su ADN en la fase S; la mitosis solo reparte esas copias.</p>
+    <p class="nota-clave">Antes de dividirse, la célula copia su ADN en la fase S; la mitosis solo reparte esas copias.</p>
     <p class="cita">Urry et al. (2020)</p>
     <aside class="notas">
       <p>Avanzar un sector a la vez y preguntar qué creen que pasa en cada fase antes de explicarlo.</p>
-      <p>G1: la célula crece y hace su trabajo (la mayor parte de su vida). S: copia su ADN; cada cromosoma queda con dos cromátidas hermanas. G2: revisa la copia y se prepara. M: mitosis y citocinesis.</p>
-      <p>Paso 5, los puntos de control (signos “!”): ¿el ADN está intacto? ¿la copia está completa? ¿todos los cromosomas están unidos al huso? Es la respuesta a “cómo saben cuándo parar”.</p>
+      <p>G1: La célula crece y hace su trabajo (la mayor parte de su vida). S: Copia su ADN; cada cromosoma queda con dos cromátidas hermanas. G2: Revisa la copia y se prepara. M: Mitosis y citocinesis.</p>
+      <p>Paso 5, los puntos de control (signos “!”): ¿El ADN está intacto? ¿la copia está completa? ¿todos los cromosomas están unidos al huso? Es la respuesta a “cómo saben cuándo parar”.</p>
       <p>Las proporciones del dibujo son aproximadas y cambian según el tipo de célula.</p>
     </aside>
   </section>
@@ -214,12 +220,12 @@
         </g>
       </svg>
     </div>
-    <p class="nota-clave">en anafase se separan las cromátidas hermanas; cada célula hija queda con el mismo número de cromosomas que la madre.</p>
+    <p class="nota-clave">En anafase se separan las cromátidas hermanas; cada célula hija queda con el mismo número de cromosomas que la madre.</p>
     <p class="cita">Urry et al. (2020)</p>
     <aside class="notas">
       <p>Antes de cada paso, pedir una predicción: “¿qué tiene que pasar ahora para que cada hija reciba una copia de todo?”. Dibujar en el tablero en paralelo.</p>
-      <p>Colores: rojo y azul son la copia materna y la paterna de cada cromosoma (2n = 4). Cada hija termina con un rojo largo, un azul largo, un rojo corto y un azul corto. Eso es “sin perder nada”.</p>
-      <p>Error frecuente: creer que en anafase se separan los cromosomas homólogos. Se separan las cromátidas hermanas; lo otro es meiosis I.</p>
+      <p>Colores: Rojo y azul son la copia materna y la paterna de cada cromosoma (2n = 4). Cada hija termina con un rojo largo, un azul largo, un rojo corto y un azul corto. Eso es “sin perder nada”.</p>
+      <p>Error frecuente: Creer que en anafase se separan los cromosomas homólogos. Se separan las cromátidas hermanas; lo otro es meiosis I.</p>
     </aside>
   </section>
 
@@ -233,44 +239,59 @@
            data-etiqueta-k="límite del tejido" data-mostrar-libre="Mostrar la célula que no se detiene"
            data-ancho="700" data-alto="380"></div>
     </div>
-    <p class="nota-clave">los puntos de control detienen el ciclo cuando algo falla; sin ellos, la división no se detiene.</p>
+    <p class="nota-clave">Los puntos de control detienen el ciclo cuando algo falla; sin ellos, la división no se detiene.</p>
     <p class="cita">Urry et al. (2020)</p>
     <aside class="notas">
       <p>Primero pedir que dibujen en el cuaderno cuántas células esperan tras 30 ciclos. Luego animar la simulación.</p>
-      <p>Mover r: con más divisiones por ciclo, la curva sin control se dispara antes. Mover K: el tejido sano se estabiliza en su límite.</p>
+      <p>Mover r: Con más divisiones por ciclo, la curva sin control se dispara antes. Mover K: El tejido sano se estabiliza en su límite.</p>
       <p>Es un modelo de juguete (crecimiento logístico frente a exponencial), no un modelo de tumor. Decirlo explícitamente.</p>
     </aside>
   </section>
 
   <!-- 10 · EXPLICACIÓN: CASO HeLa · 5 min -->
   <section class="dia" data-tipo="explicacion" data-min="5">
-    <h2>Células HeLa: la división que nunca se detuvo</h2>
+    <h2>Células HeLa: La división que nunca se detuvo</h2>
     <div class="esquema">
-      <div class="foto-vacia" style="width: 560px;">Espacio para una imagen de células HeLa en cultivo, un video corto o tu dibujo del caso</div>
+      <svg class="diagrama-svg" viewBox="0 0 760 380" width="760" aria-label="Células normales frente a células HeLa en cultivo">
+        <line x1="70" y1="320" x2="720" y2="320" stroke="#2a2119" stroke-width="2"/>
+        <line x1="70" y1="320" x2="70" y2="30" stroke="#2a2119" stroke-width="2"/>
+        <text class="lbl" x="395" y="356">DIVISIONES EN CULTIVO</text>
+        <text class="lbl" x="34" y="175" transform="rotate(-90 34 175)">CÉLULAS</text>
+        <g class="paso" data-paso="1">
+          <path d="M70 312 C 190 306, 260 270, 330 214 S 420 166, 470 164 L 700 164" fill="none" stroke="#4f6136" stroke-width="4"/>
+          <circle cx="470" cy="164" r="7" fill="#4f6136"/>
+          <text class="anot" x="600" y="200" style="fill:#4f6136">Células normales: Se detienen</text>
+        </g>
+        <g class="paso" data-paso="2">
+          <path d="M70 312 C 200 306, 300 262, 380 196 S 520 80, 600 40" fill="none" stroke="#9b3a26" stroke-width="4"/>
+          <text class="flecha" x="618" y="48" style="fill:#9b3a26">›</text>
+          <text class="anot" x="520" y="34" style="fill:#9b3a26">HeLa: No se detienen</text>
+        </g>
+      </svg>
     </div>
-    <p class="nota-clave">las células HeLa se dividen sin límite porque perdieron los controles del ciclo; su origen abrió el debate sobre el consentimiento informado.</p>
+    <p class="nota-clave">Las células HeLa se dividen sin límite porque perdieron los controles del ciclo; su origen abrió el debate sobre el consentimiento informado.</p>
     <p class="cita">Skloot (2010)</p>
     <aside class="notas">
-      <p>Contar el caso en 2 min: en 1951, en el hospital Johns Hopkins (Baltimore), se tomó una muestra del tumor de cuello uterino de Henrietta Lacks sin pedirle consentimiento. Sus células se dividieron en cultivo sin detenerse: fueron la primera línea celular humana “inmortal” y se usaron, entre otras cosas, para probar la vacuna contra la polio. Henrietta murió ese mismo año; su familia se enteró décadas después.</p>
-      <p>Preguntar: ¿qué control tuvieron que perder estas células para no parar? ¿Quién debería decidir sobre las células de una persona?</p>
+      <p>Contar el caso en 2 min: En 1951, en el hospital Johns Hopkins (Baltimore), se tomó una muestra del tumor de cuello uterino de Henrietta Lacks sin pedirle consentimiento. Sus células se dividieron en cultivo sin detenerse: Fueron la primera línea celular humana “inmortal” y se usaron, entre otras cosas, para probar la vacuna contra la polio. Henrietta murió ese mismo año; su familia se enteró décadas después.</p>
+      <p>Preguntar: ¿Qué control tuvieron que perder estas células para no parar? ¿Quién debería decidir sobre las células de una persona?</p>
     </aside>
   </section>
 
   <!-- 11 · RESPUESTA EXPLÍCITA · 5 min -->
   <section class="dia" data-tipo="respuesta" data-min="5">
-    <h2>La herida: respuesta correcta y por qué las demás no</h2>
+    <h2>La herida: Respuesta correcta y por qué las demás no</h2>
     <ol class="respuestas">
       <li class="incorrecta"><span class="l">A</span><span>La sangre las trajo desde otra parte del cuerpo<span class="por-que">La sangre lleva células de defensa, pero no forma piel nueva.</span></span></li>
-      <li class="correcta"><span class="l">B</span><span>Las células vecinas a la herida se dividieron y formaron copias de sí mismas<span class="por-que">Por mitosis: cada división produce dos células con la misma información genética.</span></span></li>
+      <li class="correcta"><span class="l">B</span><span>Las células vecinas a la herida se dividieron y formaron copias de sí mismas<span class="por-que">Por mitosis: Cada división produce dos células con la misma información genética.</span></span></li>
       <li class="incorrecta"><span class="l">C</span><span>Las células que quedaron se estiraron hasta cubrir el espacio<span class="por-que">Las células migran hacia la herida, pero estirarse no aumenta su número.</span></span></li>
       <li class="incorrecta"><span class="l">D</span><span>Se formaron a partir de las proteínas de los alimentos<span class="por-que">Los alimentos aportan materia prima, pero toda célula proviene de otra célula.</span></span></li>
       <li class="incorrecta"><span class="l">E</span><span>Varias células de la piel se fusionaron en una sola más grande<span class="por-que">Fusionarse reduce el número de células; la herida necesita más.</span></span></li>
-      <li class="incorrecta"><span class="l">F</span><span>No hubo células nuevas: las dañadas se repararon solas<span class="por-que">Las células muertas no se recuperan: son reemplazadas por células nuevas.</span></span></li>
+      <li class="incorrecta"><span class="l">F</span><span>No hubo células nuevas: Las dañadas se repararon solas<span class="por-que">Las células muertas no se recuperan: Son reemplazadas por células nuevas.</span></span></li>
     </ol>
     <p class="cita">Urry et al. (2020)</p>
     <aside class="notas">
       <p>Ir opción por opción y pedir a alguien que la eligió que diga qué pensaba. Comparar con los resultados de las dos rondas.</p>
-      <p>Matiz para quien pregunte: la cicatrización combina migración de células hacia la herida y división de células, incluidas las células madre de la capa basal de la piel.</p>
+      <p>Matiz para quien pregunte: La cicatrización combina migración de células hacia la herida y división de células, incluidas las células madre de la capa basal de la piel.</p>
     </aside>
   </section>
 
@@ -280,16 +301,16 @@
     <div class="esquema">
       <div class="foto-vacia" style="width: 640px;">Espacio para el video de mitosis que uses en clase (pega aquí el enlace o el archivo)</div>
     </div>
-    <p class="nota-clave">la mitosis es un proceso continuo; las fases son cortes que hacemos para describirlo.</p>
+    <p class="nota-clave">La mitosis es un proceso continuo; las fases son cortes que hacemos para describirlo.</p>
     <p class="cita">Urry et al. (2020)</p>
     <aside class="notas">
       <p>Pausar el video en cada fase y pedir al grupo que la nombre antes de seguir. Es el entrenamiento para el microscopio.</p>
     </aside>
   </section>
 
-  <!-- 13 · LABORATORIO · 6 min -->
-  <section class="dia" data-tipo="laboratorio" data-min="6">
-    <h2>Práctica: mitosis en ápices de raíz de cebolla</h2>
+  <!-- 13 · LABORATORIO · 5 min -->
+  <section class="dia" data-tipo="laboratorio" data-min="5">
+    <h2>Práctica: Mitosis en ápices de raíz de cebolla</h2>
     <div class="columnas c-60">
       <ol class="protocolo">
         <li>Corta los 2 mm finales de una raíz (la punta blanquecina).</li>
@@ -305,17 +326,26 @@
           <dt>Reactivos</dt><dd>HCl 1 N, orceína acética</dd>
           <dt>Equipo</dt><dd>baño a 60 °C, microscopio</dd>
         </dl></div>
-        <div class="seguridad"><span class="mono">Precaución</span><p>El HCl es corrosivo: guantes y gafas. La orceína mancha la piel y la ropa. No hiervas la muestra.</p></div>
+        <div class="seguridad"><span class="mono">Precaución</span><p>El HCl es corrosivo: Usa guantes y gafas. La orceína mancha la piel y la ropa. No hiervas la muestra.</p></div>
       </div>
     </div>
     <aside class="notas">
-      <p>Tiempos y concentraciones son los habituales para esta práctica: contrastarlos con la guía oficial del laboratorio antes de la sesión.</p>
-      <p>Las cebollas se ponen a enraizar en agua 3 a 5 días antes. Opcional: comparar con cebolla larga (<em>Allium fistulosum</em>).</p>
+      <p>Tiempos y concentraciones son los habituales para esta práctica: Contrastarlos con la guía oficial del laboratorio antes de la sesión.</p>
+      <p>Las cebollas se ponen a enraizar en agua 3 a 5 días antes. Opcional: Comparar con cebolla larga (<em>Allium fistulosum</em>).</p>
     </aside>
   </section>
 
-  <!-- 14 · CONTEO EN PAREJAS · 15 min -->
-  <section class="dia" data-tipo="parejas" data-min="15">
+  <!-- 14 · RÚBRICA · 2 min -->
+  <section class="dia" data-tipo="rubrica" data-min="2" data-rubrica="informe-laboratorio">
+    <h2>Así se evaluará la práctica</h2>
+    <aside class="notas">
+      <p>Mostrar la rúbrica antes de empezar: Los estudiantes trabajan mejor cuando conocen los criterios desde el principio (Barrón Tirado, 2005).</p>
+      <p>La misma rúbrica sirve para la autoevaluación antes de entregar el informe y para la coevaluación entre parejas. La versión completa para imprimir está en el banco de rúbricas, en la página de inicio.</p>
+    </aside>
+  </section>
+
+  <!-- 15 · CONTEO EN PAREJAS · 14 min -->
+  <section class="dia" data-tipo="parejas" data-min="14">
     <h2>Conteo en parejas</h2>
     <div class="columnas c-60">
       <div>
@@ -327,34 +357,34 @@
           <li>Elijan 3 campos en 40× de la zona de división.</li>
           <li>Cuenten todas las células de cada campo.</li>
           <li>Cambien de rol en cada campo.</li>
-          <li>Las dudosas van en una columna aparte: no se fuerzan.</li>
+          <li>Las dudosas van en una columna aparte: No se fuerzan.</li>
         </ol>
       </div>
       <div class="centrado"><div class="temporizador" data-seg="720"></div></div>
     </div>
     <aside class="notas">
-      <p>12 min de conteo con el temporizador (clic para iniciar) y 3 min para recoger totales por pareja.</p>
-      <p>Lo más común es contar como profase células en interfase con cromatina granulosa. Criterio: en profase ya se ven hebras definidas.</p>
+      <p>12 min de conteo con el temporizador (clic para iniciar) y 2 min para recoger totales por pareja.</p>
+      <p>Lo más común es contar como profase células en interfase con cromatina granulosa. Criterio: En profase ya se ven hebras definidas.</p>
     </aside>
   </section>
 
-  <!-- 15 · DATOS DEL GRUPO · 6 min -->
+  <!-- 16 · DATOS DEL GRUPO · 6 min -->
   <section class="dia" data-tipo="datos" data-min="6">
     <h2>Lo que vio el grupo</h2>
     <div data-sim="indice-mitotico" data-ancho="470" data-alto="250" style="grid-template-columns: 540px 1fr;">
       <script type="application/json">
         {"fases": [["Interfase", 412], ["Profase", 48], ["Metafase", 14], ["Anafase", 8], ["Telofase", 18]],
-         "ciclo_h": 20, "nota_ciclo": "valor supuesto: usar el de la guía"}
+         "ciclo_h": 20, "nota_ciclo": "Valor supuesto: Usar el de la guía"}
       </script>
     </div>
-    <p class="nota-clave">índice mitótico = (células en división / total) × 100; las fases cortas, como la anafase, aparecen en pocas células.</p>
+    <p class="nota-clave">Índice mitótico = (células en división / total) × 100; las fases cortas, como la anafase, aparecen en pocas células.</p>
     <aside class="notas">
-      <p>Los números que trae la tabla son de ejemplo: digitar en vivo los totales del grupo; todo se recalcula solo.</p>
-      <p>Pregunta clave: “¿por qué hay muchas más células en profase que en anafase?”. Porque la anafase dura poco: la proporción de células en una fase refleja cuánto dura.</p>
+      <p>Los números que trae la tabla son de ejemplo: Digitar en vivo los totales del grupo; todo se recalcula solo.</p>
+      <p>Pregunta clave: “¿Por qué hay muchas más células en profase que en anafase?”. Porque la anafase dura poco: La proporción de células en una fase refleja cuánto dura.</p>
     </aside>
   </section>
 
-  <!-- 16 · PREGUNTA ABIERTA · 4 min -->
+  <!-- 17 · PREGUNTA ABIERTA · 4 min -->
   <section class="dia" data-tipo="pregunta-abierta" data-min="4">
     <p class="pregunta-grande">Si la mitosis produce copias idénticas con 46 cromosomas, ¿cómo se forman óvulos y espermatozoides con solo 23?</p>
     <aside class="notas">
@@ -363,7 +393,7 @@
     </aside>
   </section>
 
-  <!-- 17 · REFERENCIAS · 0 min -->
+  <!-- 18 · REFERENCIAS · 0 min -->
   <section class="dia" data-tipo="referencias" data-min="0">
     <h2>Referencias</h2>
     <ul class="referencias">

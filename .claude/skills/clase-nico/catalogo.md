@@ -2,15 +2,28 @@
 
 Cada folio es un `<section class="dia" data-tipo="..." data-min="n">` dentro de `<main class="escenario">`. El motor pone solo el rótulo superior: asignatura (`meta curso`) y sesión (`meta sesion`). Los minutos solo se ven en la ventana del presentador. Cualquier elemento con `class="paso"` aparece con la flecha; `data-paso="n"` agrupa elementos que aparecen juntos.
 
-Ejemplo completo y funcionando: `clases/2026-12-mitosis/index.html`.
+Ejemplo completo y funcionando: `clases/2026-12-mitosis-s1/index.html` (primera sesión de un macrotema). Plantillas: `plantillas/primera-sesion.html` y `plantillas/sesion-siguiente.html`.
+
+Escritura: después de dos puntos la oración empieza con mayúscula, también en títulos, notas y “Nota:”.
 
 ---
 
 ## portada
-Limpia: solo el título.
+Primera sesión del macrotema: limpia, solo el título.
 ```html
 <section class="dia" data-tipo="portada" data-min="1">
   <h1>Título que promete algo</h1>
+  <aside class="notas"><p>…</p></aside>
+</section>
+```
+Sesión siguiente: el macrotema como título y debajo los temas de la sesión.
+```html
+<section class="dia" data-tipo="portada" data-min="1">
+  <h1>Mitosis</h1>
+  <ul class="temas-sesion">
+    <li>Meiosis I</li>
+    <li>Meiosis II</li>
+  </ul>
   <aside class="notas"><p>…</p></aside>
 </section>
 ```
@@ -69,37 +82,38 @@ El reloj de arena se acaba exactamente en `data-seg` segundos (240 = 4 min). Cli
 ```
 
 ## dato (dato impactante: abre la explicación)
+Folio solo de texto: el motor lo centra en la hoja.
 ```html
 <section class="dia" data-tipo="dato" data-min="3">
   <h2>Título corto</h2>
   <div class="cifra" style="margin-top: 30px;">3,8 millones</div>
   <p class="cifra-unidad">qué mide la cifra, en pocas palabras</p>
-  <p class="nota-clave">la idea principal en una frase</p>
+  <p class="nota-clave">La idea principal en una frase.</p>
   <p class="cita">Autor y Autor (año)</p>
   <aside class="notas">…</aside>
 </section>
 ```
 
 ## explicacion (Morales y Landa, 2004)
-Solo título + esquema (o simulación, o espacio para video o dibujo) + “Nota:” + referencia en la esquina. Lo que el docente dice va en las notas.
+Solo título + algo visual + “Nota:” + referencia en la esquina. Lo que el docente dice va en las notas. Lo visual lo dibujas tú (SVG por pasos, simulación, tabla); `foto-vacia` solo para fotografías reales o videos que no se pueden dibujar.
 ```html
 <section class="dia" data-tipo="explicacion" data-min="8">
   <h2>Título que dice la idea</h2>
   <div class="esquema">
-    <!-- SVG que se arma por pasos, data-sim, o: -->
-    <div class="foto-vacia" style="width: 600px;">Espacio para el video o el dibujo de …</div>
+    <!-- SVG que se arma por pasos o data-sim; solo si no se puede dibujar: -->
+    <div class="foto-vacia" style="width: 600px;">Espacio para el video de … (qué mostrar y dónde conseguirlo)</div>
   </div>
-  <p class="nota-clave">una frase con lo que puede salir en el examen.</p>
+  <p class="nota-clave">Una frase con lo que puede salir en el examen.</p>
   <p class="cita">Autor (año)</p>
   <aside class="notas">…</aside>
 </section>
 ```
-El texto de `.nota-clave` va en minúscula inicial: el motor antepone “Nota:”.
+El motor antepone “Nota:” al texto de `.nota-clave`, del mismo tamaño que la frase. La frase empieza con mayúscula.
 
 ## respuesta (respuesta explícita de la pregunta orientadora)
 ```html
 <section class="dia" data-tipo="respuesta" data-min="5">
-  <h2>…: respuesta correcta y por qué las demás no</h2>
+  <h2>…: Respuesta correcta y por qué las demás no</h2>
   <ol class="respuestas">
     <li class="incorrecta"><span class="l">A</span><span>Texto de la opción<span class="por-que">Por qué no.</span></span></li>
     <li class="correcta"><span class="l">B</span><span>Texto de la opción<span class="por-que">Por qué sí.</span></span></li>
@@ -109,7 +123,17 @@ El texto de `.nota-clave` va en minúscula inicial: el motor antepone “Nota:�
 </section>
 ```
 
+## rubrica (rúbrica de la sesión, desde el banco)
+El motor arma la tabla con `rubricas/banco.js` (criterio, competencia y desempeño excelente; o ítems con su escala). La clase debe cargar `<script src="../../rubricas/banco.js" defer></script>` antes de `libreta.js`. Ids disponibles: `trabajo-clase`, `quiz-competencias`, `informe-laboratorio`, `sustentacion-oral`, `salida-campo`, `autoevaluacion-laboratorio`, `autoevaluacion-sesion`, `coevaluacion`.
+```html
+<section class="dia" data-tipo="rubrica" data-min="2" data-rubrica="informe-laboratorio">
+  <h2>Así se evaluará la práctica</h2>
+  <aside class="notas">…</aside>
+</section>
+```
+
 ## pregunta-abierta (cierre que abre la siguiente sesión)
+Folio solo de texto: el motor lo centra en la hoja.
 ```html
 <section class="dia" data-tipo="pregunta-abierta" data-min="4">
   <p class="pregunta-grande">Pregunta que no se responde hoy</p>

@@ -1,0 +1,152 @@
+/* ============================================================
+   Páginas de la libreta (inicio, biblioteca, banco de rúbricas).
+   Mismos tokens que los folios; aquí la hoja se desplaza.
+   ============================================================ */
+@import url('tokens.css');
+
+* { box-sizing: border-box; }
+html { background: var(--mesa); }
+body {
+  margin: 0; min-height: 100vh; font-family: var(--f-texto); color: var(--tinta); -webkit-font-smoothing: antialiased;
+  font-size: 18px; line-height: 1.5;
+}
+.hoja {
+  position: relative; max-width: 1180px; margin: 28px auto; padding: 48px 64px 64px 128px;
+  background-color: var(--papel);
+  background-image: radial-gradient(var(--punto) 1.1px, transparent 1.3px);
+  background-size: 24px 24px; background-position: 12px 12px;
+  box-shadow: 0 30px 70px rgba(0, 0, 0, .5); min-height: calc(100vh - 56px);
+}
+.hoja::before { content: ""; position: absolute; left: 100px; top: 0; bottom: 0; width: 2px; background: rgba(155, 58, 38, .32); }
+.hoja::after {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 64px;
+  background: radial-gradient(circle at 34px 30px, var(--mesa) 9px, rgba(0,0,0,.18) 10px, transparent 11.5px) 0 0 / 64px 60px repeat-y;
+}
+.rotulo {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 20px;
+  font-family: var(--f-etiqueta); font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--tinta-suave);
+  border-bottom: 1px solid var(--linea); padding-bottom: 8px; margin-bottom: 34px;
+}
+.rotulo nav a { color: var(--tinta-suave); text-decoration: none; margin-left: 18px; }
+.rotulo nav a:hover, .rotulo nav a.aqui { color: var(--lacre); }
+
+h1, h2, h3 { font-family: var(--f-titulo); font-weight: 600; letter-spacing: -.01em; margin: 0; font-variation-settings: "opsz" 120; }
+h1 { font-size: 56px; line-height: 1.02; }
+h2 { font-size: 34px; line-height: 1.1; margin: 46px 0 18px; }
+h3 { font-size: 23px; line-height: 1.2; }
+.mano { font-family: var(--f-mano); color: var(--ocre); font-size: 28px; line-height: 1.15; display: inline-block; transform: rotate(-1.2deg); }
+.mono { font-family: var(--f-etiqueta); font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--tinta-suave); }
+.bajada { font-size: 20px; color: var(--tinta-suave); max-width: 760px; margin: 12px 0 0; }
+a { color: var(--azul); }
+
+/* ---------- Formulario ---------- */
+.formulario { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 28px; margin-top: 8px; }
+.formulario .ancho { grid-column: 1 / -1; }
+.campo { display: flex; flex-direction: column; gap: 5px; }
+.campo > span { font-family: var(--f-etiqueta); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--tinta-suave); }
+.campo input[type="text"], .campo input[type="number"], .campo select, .campo textarea {
+  font: inherit; font-size: 18px; color: var(--tinta); background: var(--papel-claro);
+  border: 1px solid var(--tinta-suave); padding: 8px 12px; border-radius: 0;
+}
+.campo textarea { min-height: 72px; resize: vertical; }
+.campo input:focus, .campo select:focus, .campo textarea:focus { outline: 2px solid var(--ocre); outline-offset: 1px; }
+.campo small { font-size: 14px; color: var(--tinta-suave); }
+.check-grande {
+  display: flex; gap: 14px; align-items: center; cursor: pointer; padding: 14px 18px;
+  border: 1.5px solid var(--tinta); background: var(--papel-claro);
+}
+.check-grande input { width: 24px; height: 24px; accent-color: var(--lacre); }
+.check-grande b { font-family: var(--f-titulo); font-size: 21px; font-weight: 600; }
+.check-grande small { display: block; font-size: 15px; color: var(--tinta-suave); }
+.estructura { font-family: var(--f-etiqueta); font-size: 13px; color: var(--tinta-suave); line-height: 1.8; margin: 4px 0 0; }
+.estructura b { color: var(--tinta); font-weight: 600; }
+.opciones-radio { display: flex; flex-wrap: wrap; gap: 8px; }
+.opciones-radio label { border: 1px solid var(--tinta-suave); padding: 6px 12px; cursor: pointer; background: var(--papel-claro); font-size: 16px; }
+.opciones-radio input { accent-color: var(--lacre); margin-right: 6px; }
+.oculto { display: none !important; }
+
+.boton {
+  font-family: var(--f-etiqueta); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; cursor: pointer;
+  background: var(--tinta); color: var(--papel); border: 0; padding: 11px 18px; text-decoration: none; display: inline-block;
+}
+.boton.claro { background: none; color: var(--tinta); border: 1px solid var(--tinta); }
+.boton.lacre { background: var(--lacre); }
+.boton:hover { filter: brightness(1.15); }
+
+.pedido {
+  margin-top: 26px; border: 2px solid var(--tinta); background: var(--papel-claro); padding: 20px 24px;
+  box-shadow: 4px 5px 0 rgba(42, 33, 25, .14);
+}
+.pedido pre { font-family: var(--f-etiqueta); font-size: 15px; line-height: 1.6; white-space: pre-wrap; margin: 12px 0 16px; }
+.pedido .pasos { font-size: 16px; color: var(--tinta-suave); margin: 0 0 14px; }
+.aviso-copiado { font-family: var(--f-mano); font-size: 26px; color: var(--musgo); margin-left: 14px; }
+
+/* ---------- Vista previa de la rúbrica elegida ---------- */
+.previa-rubrica { border-left: 5px solid var(--musgo); padding: 6px 0 6px 18px; font-size: 16px; }
+.previa-rubrica p { margin: 2px 0; }
+
+/* ---------- Biblioteca de clases ---------- */
+.filtros { display: flex; gap: 12px; align-items: center; margin-bottom: 18px; flex-wrap: wrap; }
+.filtros input, .filtros select { font: inherit; font-size: 17px; background: var(--papel-claro); border: 1px solid var(--tinta-suave); padding: 7px 12px; }
+.filtros input { flex: 1; min-width: 240px; }
+.grupo-curso { margin-top: 26px; }
+.grupo-curso > h3 { font-family: var(--f-etiqueta); font-size: 14px; letter-spacing: .14em; text-transform: uppercase; color: var(--lacre); border-bottom: 1.5px solid var(--tinta); padding-bottom: 6px; margin-bottom: 14px; }
+.macrotema { margin: 18px 0 8px; font-family: var(--f-titulo); font-size: 26px; }
+.fichas { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 22px; }
+.ficha {
+  position: relative; background: var(--papel-claro); border: 1px solid rgba(42,33,25,.55); padding: 22px 22px 16px;
+  box-shadow: 3px 4px 0 rgba(42, 33, 25, .12); display: flex; flex-direction: column; gap: 8px;
+}
+.ficha::before {
+  content: ""; position: absolute; top: -11px; left: 50%; width: 90px; height: 22px; transform: translateX(-50%) rotate(-3deg);
+  background: rgba(176, 125, 35, .28);
+}
+.ficha h4 { margin: 0; font-family: var(--f-titulo); font-size: 22px; line-height: 1.2; font-weight: 600; }
+.ficha .temas { margin: 0; padding-left: 18px; font-size: 16px; }
+.ficha .datos { font-family: var(--f-etiqueta); font-size: 12px; letter-spacing: .06em; color: var(--tinta-suave); }
+.ficha .sello { font-family: var(--f-etiqueta); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; border: 1.5px solid var(--musgo); color: var(--musgo); padding: 2px 8px; align-self: flex-start; }
+.ficha .sello.sig { border-color: var(--azul); color: var(--azul); }
+.ficha .pendientes { font-size: 14px; color: var(--lacre); }
+.ficha .acciones { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 8px; }
+.ficha .acciones a, .ficha .acciones button {
+  font-family: var(--f-etiqueta); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; cursor: pointer;
+  border: 1px solid var(--tinta-suave); background: none; color: var(--tinta); padding: 5px 9px; text-decoration: none;
+}
+.ficha .acciones a.principal { background: var(--tinta); color: var(--papel); border-color: var(--tinta); }
+.vacio { border: 2px dashed var(--linea); padding: 26px; text-align: center; color: var(--tinta-suave); }
+
+/* ---------- Banco de rúbricas ---------- */
+.indice-rubricas { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.indice-rubricas a { font-family: var(--f-etiqueta); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; text-decoration: none; color: var(--tinta); border: 1px solid var(--tinta-suave); padding: 5px 10px; background: var(--papel-claro); }
+.rubrica { margin-top: 44px; break-inside: avoid-page; }
+.rubrica .cabeza { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; border-bottom: 1.5px solid var(--tinta); padding-bottom: 8px; }
+.rubrica .cabeza h2 { margin: 0; }
+.rubrica .ficha-tecnica { display: grid; grid-template-columns: 160px 1fr; gap: 2px 16px; font-size: 16px; margin: 14px 0; }
+.rubrica .ficha-tecnica dt { font-family: var(--f-etiqueta); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--tinta-suave); padding-top: 3px; }
+.rubrica .ficha-tecnica dd { margin: 0; }
+.tabla-rubrica { width: 100%; border-collapse: collapse; background: var(--papel-claro); font-size: 15px; line-height: 1.35; }
+.tabla-rubrica th { font-family: var(--f-etiqueta); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; text-align: left; background: var(--tinta); color: var(--papel); padding: 8px 10px; }
+.tabla-rubrica td { border: 1px solid var(--linea); padding: 8px 10px; vertical-align: top; }
+.tabla-rubrica td.crit { font-family: var(--f-titulo); font-weight: 600; font-size: 16px; width: 190px; }
+.tabla-rubrica td.crit small { display: block; font-family: var(--f-etiqueta); font-weight: 400; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--musgo); margin-top: 4px; }
+.tabla-rubrica td.casilla { width: 64px; }
+.tabla-rubrica tfoot td { font-family: var(--f-etiqueta); font-size: 12px; }
+.reflexion { margin: 14px 0 0; padding: 0; list-style: none; }
+.reflexion li { border-bottom: 1px solid var(--linea); padding: 8px 0 26px; font-size: 16px; }
+.fuentes-rub { font-size: 14px; color: var(--tinta-suave); margin-top: 10px; }
+.fuentes-rub li { padding-left: 32px; text-indent: -32px; margin-bottom: 4px; list-style: none; }
+.fuentes-rub ul { padding: 0; margin: 4px 0 0; }
+.pv { color: var(--lacre); font-family: var(--f-etiqueta); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+
+@media print {
+  html { background: #fff; }
+  .hoja { box-shadow: none; margin: 0; max-width: none; padding: 0 0 0 0; background: #fff; }
+  .hoja::before, .hoja::after, .no-imprimir { display: none !important; }
+  .rubrica { break-before: page; margin-top: 0; }
+  @page { size: A4 landscape; margin: 14mm; }
+}
+@media (max-width: 760px) {
+  .hoja { padding: 32px 20px 40px 76px; margin: 0; }
+  .formulario { grid-template-columns: 1fr; }
+  h1 { font-size: 40px; }
+}

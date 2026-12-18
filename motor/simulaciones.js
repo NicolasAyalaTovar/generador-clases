@@ -194,7 +194,7 @@
         `<p class="mono" style="font-size:12px;margin-bottom:6px">Genotipos esperados (p², 2pq, q²)</p>` +
         `<div class="barras-genotipo">${fila('AA', p * p)}${fila('Aa', 2 * p * q0)}${fila('aa', q0 * q0)}</div>` +
         `<p style="margin-top:12px">De ${k} poblaciones: <b>${fijadas}</b> fijaron A y <b>${perdidas}</b> lo perdieron.</p>` +
-        `<p class="mano">${n <= 25 ? 'poblaciones chicas: el azar manda' : 'más grandes, más cerca de la línea'}</p>`;
+        `<p class="mano">${n <= 25 ? 'Poblaciones chicas: El azar manda' : 'más grandes, más cerca de la línea'}</p>`;
     }
     [p0, N, G, P].forEach(i => i.addEventListener('change', correr));
     otra.addEventListener('click', correr);

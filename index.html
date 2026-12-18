@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Libreta de clases · Nico</title>
+  <link rel="stylesheet" href="motor/pagina.css">
+  <script src="rubricas/banco.js"></script>
+  <script src="clases/biblioteca.js"></script>
+</head>
+<body>
+<main class="hoja">
+  <header class="rotulo"><span>Libreta de clases · Nico</span>
+    <nav><a href="#nueva" class="aqui">Nueva clase</a><a href="#biblioteca">Biblioteca</a><a href="rubricas/index.html">Banco de rúbricas</a></nav></header>
+
+  <h1>Libreta de clases</h1>
+  <p class="bajada">Escribe qué clase vas a dar. Se arma el pedido para Claude Code, que genera la presentación y la guarda en la biblioteca.</p>
+
+  <!-- ============ NUEVA CLASE ============ -->
+  <h2 id="nueva">Nueva clase</h2>
+  <form class="formulario" id="form" autocomplete="off">
+    <label class="campo"><span>Asignatura</span>
+      <input type="text" name="curso" list="cursos" required placeholder="Biología celular"></label>
+    <label class="campo"><span>N.º de la sesión en el curso</span>
+      <input type="number" name="sesion" min="1" max="60" placeholder="8"></label>
+
+    <label class="campo ancho"><span>Macrotema</span>
+      <input type="text" name="macrotema" list="macrotemas" required placeholder="Mitosis"></label>
+
+    <label class="check-grande ancho">
+      <input type="checkbox" name="primera" checked>
+      <span><b>Es la primera sesión de este macrotema</b>
+        <small>Incluye justo a tiempo, pregunta orientadora en dos rondas y discusión entre pares.</small></span>
+    </label>
+    <p class="estructura ancho" id="estructura"></p>
+
+    <label class="campo ancho"><span>Temas de esta sesión (uno por línea)</span>
+      <textarea name="temas" placeholder="Ciclo celular&#10;Fases de la mitosis"></textarea>
+      <small id="ayuda-temas">Opcional en la primera sesión. En las siguientes, van en la portada debajo del macrotema.</small></label>
+
+    <label class="campo ancho" id="campo-jat"><span>Material justo a tiempo (lo que compartiste antes de clase)</span>
+      <input type="text" name="jat" placeholder="Título y enlace de la lectura o el video"></label>
+
+    <label class="campo"><span>Duración</span>
+      <select name="duracion"><option>60</option><option selected>90</option><option>120</option><option>180</option></select></label>
+    <label class="campo"><span>Nivel</span>
+      <input type="text" name="nivel" value="Primer semestre"></label>
+
+    <div class="campo ancho"><span>Actividad</span>
+      <div class="opciones-radio">
+        <label><input type="radio" name="actividad" value="Ninguna" checked>Ninguna</label>
+        <label><input type="radio" name="actividad" value="Laboratorio">Laboratorio</label>
+        <label><input type="radio" name="actividad" value="Salida de campo">Salida de campo</label>
+        <label><input type="radio" name="actividad" value="Taller en parejas">Taller en parejas</label>
+        <label><input type="radio" name="actividad" value="Estudio de caso">Estudio de caso</label>
+      </div></div>
+    <label class="campo ancho oculto" id="campo-act"><span>¿Qué harán en la actividad?</span>
+      <input type="text" name="detalle" placeholder="Conteo de células en ápices de raíz de cebolla"></label>
+
+    <label class="campo ancho"><span>Rúbrica de la sesión</span>
+      <select name="rubrica" id="sel-rubrica"><option value="">Sin rúbrica en esta sesión</option></select></label>
+    <div class="ancho previa-rubrica oculto" id="previa"></div>
+
+    <label class="campo ancho"><span>Indicaciones adicionales</span>
+      <textarea name="extra" placeholder="Usar el caso de la broca del café; dejar 10 min para dudas del parcial"></textarea></label>
+
+    <div class="ancho"><button class="boton lacre" type="submit">Armar el pedido</button></div>
+  </form>
+
+  <div class="pedido oculto" id="pedido">
+    <span class="mono">Pedido para Claude Code</span>
+    <pre id="texto-pedido"></pre>
+    <p class="pasos">Pégalo en Claude Code con esta carpeta abierta. Al terminar, la clase aparece en la biblioteca.</p>
+    <button class="boton" type="button" id="copiar">Copiar pedido</button><span class="aviso-copiado oculto" id="copiado">¡Copiado!</span>
+  </div>
+
+  <!-- ============ BIBLIOTECA ============ -->
+  <h2 id="biblioteca">Biblioteca de clases</h2>
+  <div class="filtros">
+    <input type="search" id="buscar" placeholder="Buscar por tema, macrotema o asignatura">
+    <select id="filtro-curso"><option value="">Todas las asignaturas</option></select>
+  </div>
+  <div id="lista"></div>
+
+  <datalist id="cursos"><option>Biología celular</option><option>Genética</option><option>Ecología</option><option>Entomología</option></datalist>
+  <datalist id="macrotemas"></datalist>
+</main>
+
+<script>
+(function () {
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const CLASES = window.BIBLIOTECA || [];
+  const RUBRICAS = window.RUBRICAS || [];
+  const form = $('#form');
+  const GUARDADO = 'libreta-nueva-clase';
+
+  /* ---------- Formulario ---------- */
+  RUBRICAS.forEach(r => $('#sel-rubrica').insertAdjacentHTML('beforeend',
+    `<option value="${r.id}">${esc(r.nombre)} · ${esc(r.instrumento.toLowerCase())}</option>`));
+  [...new Set(CLASES.map(c => c.curso))].forEach(c => { if (!$(`#cursos option[value="${c}"]`)) $('#cursos').insertAdjacentHTML('beforeend', `<option>${esc(c)}</option>`); });
+  [...new Set(CLASES.map(c => c.macrotema))].forEach(m => $('#macrotemas').insertAdjacentHTML('beforeend', `<option>${esc(m)}</option>`));
+
+  const PRIMERA = 'Portada · <b>Justo a tiempo</b> · <b>Pregunta orientadora</b> (5 o más opciones, 2 min) · <b>Discusión entre pares</b> (reloj de 4 min) · <b>Pregunta otra vez</b> · Dato impactante · Explicación visual con “Nota:” · Respuesta explícita · Actividad · Rúbrica · Pregunta abierta · Referencias';
+  const SIGUIENTE = 'Portada con el macrotema y los <b>temas de la sesión</b> · Dato curioso · Explicación visual (esquemas, gráficas y al menos un gráfico interactivo) · Actividad · Rúbrica · Pregunta abierta · Referencias';
+
+  function sincronizar() {
+    const primera = form.primera.checked;
+    $('#estructura').innerHTML = 'Estructura: ' + (primera ? PRIMERA : SIGUIENTE);
+    $('#campo-jat').classList.toggle('oculto', !primera);
+    form.temas.required = !primera;
+    $('#ayuda-temas').textContent = primera ? 'Opcional en la primera sesión.' : 'Obligatorio: van en la portada, debajo del macrotema.';
+    $('#campo-act').classList.toggle('oculto', form.actividad.value === 'Ninguna');
+    const r = RUBRICAS.find(x => x.id === form.rubrica.value);
+    $('#previa').classList.toggle('oculto', !r);
+    if (r) $('#previa').innerHTML = `<p><b>${esc(r.nombre)}</b> · ${esc(r.agente.join(', '))} · ${esc(r.momento)}</p><p>${esc(r.uso)}</p><p class="mono">Competencias: ${esc(r.competencias.join(', '))} · <a href="rubricas/index.html?r=${r.id}" target="_blank">ver completa</a></p>`;
+  }
+
+  // recordar lo último que se escribió
+  try {
+    const g = JSON.parse(localStorage.getItem(GUARDADO) || '{}');
+    Object.entries(g).forEach(([k, v]) => {
+      const el = form.elements[k];
+      if (!el) return;
+      if (el.type === 'checkbox') el.checked = v; else el.value = v;
+    });
+  } catch (e) {}
+  form.addEventListener('input', () => {
+    const g = {};
+    [...form.elements].forEach(el => { if (!el.name) return; if (el.type === 'checkbox') g[el.name] = el.checked; else if (el.type !== 'radio' || el.checked) g[el.name] = el.value; });
+    try { localStorage.setItem(GUARDADO, JSON.stringify(g)); } catch (e) {}
+    sincronizar();
+  });
+  sincronizar();
+
+  const mayus = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const f = form.elements;
+    const temas = f.temas.value.split('\n').map(t => t.trim()).filter(Boolean);
+    const r = RUBRICAS.find(x => x.id === f.rubrica.value);
+    const L = ['/clase-nico'];
+    L.push(`Asignatura: ${mayus(f.curso.value.trim())}`);
+    if (f.sesion.value) L.push(`Sesión del curso: ${f.sesion.value}`);
+    L.push(`Macrotema: ${mayus(f.macrotema.value.trim())}`);
+    L.push(`Primera sesión del macrotema: ${f.primera.checked ? 'Sí (estructura completa con pregunta orientadora en dos rondas)' : 'No (sesión siguiente)'}`);
+    if (temas.length) L.push(`Temas de la sesión: ${temas.map(mayus).join('; ')}`);
+    if (f.primera.checked && f.jat.value.trim()) L.push(`Material justo a tiempo: ${f.jat.value.trim()}`);
+    L.push(`Duración: ${f.duracion.value} min`);
+    L.push(`Nivel: ${mayus(f.nivel.value.trim())}`);
+    L.push(`Actividad: ${f.actividad.value}${f.actividad.value !== 'Ninguna' && f.detalle.value.trim() ? '. ' + mayus(f.detalle.value.trim()) : ''}`);
+    L.push(`Rúbrica: ${r ? r.id + ' (' + r.nombre + ')' : 'Ninguna'}`);
+    if (f.extra.value.trim()) L.push(`Indicaciones: ${mayus(f.extra.value.trim())}`);
+    $('#texto-pedido').textContent = L.join('\n');
+    $('#pedido').classList.remove('oculto');
+    $('#pedido').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+
+  $('#copiar').addEventListener('click', async () => {
+    const t = $('#texto-pedido').textContent;
+    try { await navigator.clipboard.writeText(t); }
+    catch (e) { const ta = Object.assign(document.createElement('textarea'), { value: t }); document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+    $('#copiado').classList.remove('oculto');
+    setTimeout(() => $('#copiado').classList.add('oculto'), 2000);
+  });
+
+  /* ---------- Biblioteca ---------- */
+  [...new Set(CLASES.map(c => c.curso))].sort().forEach(c => $('#filtro-curso').insertAdjacentHTML('beforeend', `<option>${esc(c)}</option>`));
+
+  function ficha(c) {
+    const url = `clases/${c.carpeta}/index.html`;
+    const r = RUBRICAS.find(x => x.id === c.rubrica);
+    const pend = c.pendientes ? `<span class="pendientes">${c.pendientes} pendiente(s): citas por verificar o espacios para imagen o video</span>` : '';
+    return `<article class="ficha">
+      <span class="sello ${c.primera ? '' : 'sig'}">${c.primera ? 'Inicio del macrotema' : 'Sesión siguiente'}</span>
+      <h4>${esc(c.titulo)}</h4>
+      ${c.temas && c.temas.length ? '<ul class="temas">' + c.temas.map(t => `<li>${esc(t)}</li>`).join('') + '</ul>' : ''}
+      <span class="datos">${esc(c.sesion)} · ${esc(c.duracion)} min · ${c.folios} folios${c.fecha ? ' · ' + esc(c.fecha) : ''}${r ? '<br>Rúbrica: ' + esc(r.nombre) : ''}</span>
+      ${pend}
+      <div class="acciones">
+        <a class="principal" href="${url}" target="_blank">Abrir</a>
+        <a href="${url}?imprimir" target="_blank">PDF</a>
+        <a href="${url}?imprimir&amp;notas" target="_blank">PDF con notas</a>
+        <a href="${url}?revisar" target="_blank">Revisar</a>
+        <button type="button" data-cambio="${esc(c.carpeta)}">Pedir cambio</button>
+      </div>
+    </article>`;
+  }
+
+  function pintar() {
+    const q = $('#buscar').value.trim().toLowerCase();
+    const curso = $('#filtro-curso').value;
+    const vis = CLASES.filter(c => (!curso || c.curso === curso) &&
+      (!q || [c.titulo, c.macrotema, c.curso, (c.temas || []).join(' ')].join(' ').toLowerCase().includes(q)));
+    if (!vis.length) { $('#lista').innerHTML = `<p class="vacio">${CLASES.length ? 'Ninguna clase coincide con la búsqueda.' : 'Todavía no hay clases en la biblioteca.'}</p>`; return; }
+    const porCurso = {};
+    vis.forEach(c => { ((porCurso[c.curso] = porCurso[c.curso] || {})[c.macrotema] = porCurso[c.curso][c.macrotema] || []).push(c); });
+    $('#lista').innerHTML = Object.keys(porCurso).sort().map(curso => `<section class="grupo-curso"><h3>${esc(curso)}</h3>` +
+      Object.keys(porCurso[curso]).sort().map(m => `<p class="macrotema">${esc(m)}</p><div class="fichas">` +
+        porCurso[curso][m].sort((a, b) => (a.orden || 0) - (b.orden || 0)).map(ficha).join('') + '</div>').join('') + '</section>').join('');
+  }
+  $('#buscar').addEventListener('input', pintar);
+  $('#filtro-curso').addEventListener('change', pintar);
+  $('#lista').addEventListener('click', async e => {
+    const b = e.target.closest('[data-cambio]');
+    if (!b) return;
+    const t = `/clase-nico Actualiza la clase clases/${b.dataset.cambio}: `;
+    try { await navigator.clipboard.writeText(t); b.textContent = 'Copiado: pégalo y escribe el cambio'; }
+    catch (err) { prompt('Copia este pedido y escribe el cambio al final:', t); }
+  });
+  pintar();
+})();
+</script>
+</body>
+</html>

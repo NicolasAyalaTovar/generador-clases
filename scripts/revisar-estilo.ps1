@@ -1,7 +1,7 @@
 ﻿<#
   Revisa las reglas de escritura de una clase: sin raya, sin comillas rectas en el texto,
   "&" en citas, notas en cada folio y minutos que sumen la duración.
-  Uso: powershell -ExecutionPolicy Bypass -File scripts/revisar-estilo.ps1 clases/2026-12-mitosis
+  Uso: powershell -ExecutionPolicy Bypass -File scripts/revisar-estilo.ps1 clases/2026-12-mitosis-s1
 #>
 param([Parameter(Mandatory = $true)][string]$Clase)
 
@@ -21,6 +21,7 @@ for ($i = 0; $i -lt $lineas.Length; $i++) {
     if ($soloTexto.Contains($raya)) { $hallazgos.Add("Línea $($i+1): raya: $($soloTexto.Trim())") }
     if ($soloTexto -match '"') { $hallazgos.Add("Línea $($i+1): comillas rectas: $($soloTexto.Trim())") }
     if ($soloTexto -match '\w &amp; \w|\w & \w') { $hallazgos.Add("Línea $($i+1): use 'y' en lugar de '&': $($soloTexto.Trim())") }
+    if ($soloTexto -cmatch ':\s+[a-záéíóúñü]' -and $soloTexto -notmatch 'https?:') { $hallazgos.Add("Línea $($i+1): minúscula después de dos puntos: $($soloTexto.Trim())") }
   }
 }
 
@@ -36,7 +37,11 @@ foreach ($f in $folios) {
   }
   if ($f.Value -match 'data-tipo="orientadora"' -and ([regex]::Matches($f.Value, 'class="opcion"')).Count -lt 5) { $hallazgos.Add("Folio ${n}: pregunta orientadora con menos de 5 opciones") }
   if ($f.Value -match 'por-verificar') { $hallazgos.Add("Folio ${n}: tiene citas por verificar") }
+  if ($f.Value -cmatch 'class="nota-clave">\s*[a-záéíóúñü]') { $hallazgos.Add("Folio ${n}: la 'Nota:' debe empezar con mayúscula") }
+  if ($f.Value -match 'class="foto-vacia"') { $hallazgos.Add("Folio ${n}: pendiente del docente (imagen o video que no se puede dibujar)") }
+  if ($f.Value -match 'data-tipo="rubrica"' -and $texto -notmatch 'rubricas/banco\.js') { $hallazgos.Add("Folio ${n}: folio de rúbrica sin cargar ../../rubricas/banco.js") }
 }
+if ($texto -notmatch 'data-sim="') { $hallazgos.Add("Clase sin gráfico interactivo (data-sim): toda clase lleva al menos uno") }
 if ($texto -match '<meta name="duracion" content="([\d.]+)"') {
   $dur = [double]$Matches[1]
   if ([math]::Abs($dur - $suma) -gt 0.01) { $hallazgos.Add("Tiempo: los folios suman $suma min y la clase dura $dur min") }

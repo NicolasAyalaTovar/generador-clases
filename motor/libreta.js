@@ -210,7 +210,7 @@
         <line class="poste" x1="26" y1="18" x2="26" y2="282"/><line class="poste" x1="174" y1="18" x2="174" y2="282"/>
       </svg>
       <span class="cifra-t"></span>
-      <span class="ayuda solo-pantalla">clic: iniciar o pausar · doble clic: reiniciar</span>`;
+      <span class="ayuda solo-pantalla">Clic: Iniciar o pausar · Doble clic: Reiniciar</span>`;
     const sup = $('.arena-sup', el), inf = $('.arena-inf', el), chorro = $('.chorro', el), cifra = $('.cifra-t', el);
     let acumulado = 0, desde = null, raf = null;
     const transcurrido = () => Math.min(total, acumulado + (desde ? Date.now() - desde : 0));
@@ -241,7 +241,7 @@
   function montarTemporizador(t) {
     const total = parseInt(t.dataset.seg || '300', 10);
     let resto = total, id = null;
-    t.innerHTML = '<span class="cifra-t"></span><span class="ayuda solo-pantalla">clic: iniciar o pausar · doble clic: reiniciar</span>';
+    t.innerHTML = '<span class="cifra-t"></span><span class="ayuda solo-pantalla">Clic: Iniciar o pausar · Doble clic: Reiniciar</span>';
     const pintar = () => {
       $('.cifra-t', t).textContent = Math.floor(resto / 60) + ':' + pad(resto % 60);
       t.classList.toggle('poco', resto <= 60 && resto > 0);
@@ -365,6 +365,28 @@
     });
   }
 
+  /* ---------- Rúbrica de la sesión (desde rubricas/banco.js) ---------- */
+  function montarRubrica(d) {
+    const id = d.dataset.rubrica;
+    let caja = $('.rubrica-folio', d);
+    if (!caja) { caja = document.createElement('div'); caja.className = 'rubrica-folio'; const n = $('.notas', d); n ? d.insertBefore(caja, n) : d.appendChild(caja); }
+    const r = (window.RUBRICAS || []).find(x => x.id === id);
+    if (!r) { caja.innerHTML = `<p class="foto-vacia">No encontré la rúbrica “${esc(id || '')}”. Revisa que la clase cargue ../../rubricas/banco.js y que el id exista.</p>`; return; }
+    if (!$('h2', d)) d.insertBefore(Object.assign(document.createElement('h2'), { textContent: r.nombre }), caja);
+    const info = `<p class="rub-meta">${esc(r.instrumento)} · ${esc(r.agente.join(', '))} · Competencias: ${esc(r.competencias.join(', '))}</p>`;
+    let tabla;
+    if (r.criterios) {
+      tabla = '<table><thead><tr><th>Criterio</th><th>Competencia</th><th>Desempeño esperado: ' + esc(r.escala[0]) + '</th></tr></thead><tbody>' +
+        r.criterios.map(c => `<tr><td class="crit">${esc(c.nombre)}</td><td class="comp">${esc(c.competencia)}</td><td>${esc(c.niveles[0])}</td></tr>`).join('') + '</tbody></table>' +
+        '<div class="rub-escala">' + r.escala.map(e => `<span>${esc(e)}</span>`).join('') + '</div>';
+    } else {
+      tabla = '<table><thead><tr><th>Ítem</th><th>Escala</th></tr></thead><tbody>' +
+        r.items.map(i => `<tr><td>${esc(i)}</td><td class="escala-c">${esc(r.escala.join(' · '))}</td></tr>`).join('') + '</tbody></table>';
+    }
+    caja.innerHTML = info + tabla;
+    if ((r.criterios || r.items).length > 5) caja.classList.add('compacta');
+  }
+
   /* ---------- Revisión de estilo ---------- */
   function revisar() {
     const hallazgos = [];
@@ -378,13 +400,17 @@
         const t = n.nodeValue;
         if (t.includes('—')) { anotar(d, 'Raya (—)', t); p.classList.add('marca-estilo'); }
         if (/["']/.test(t)) { anotar(d, 'Comillas rectas', t); p.classList.add('marca-estilo'); }
+        if (/:\s+[a-záéíóúñü]/.test(t) && !/https?:/.test(t)) { anotar(d, 'Minúscula después de dos puntos', t); p.classList.add('marca-estilo'); }
       }
       if (d.dataset.tipo !== 'portada' && !$('.notas', d)) anotar(d, 'Folio sin notas del docente', titulo(d));
       if (['dato', 'explicacion'].includes(d.dataset.tipo) && !$('.cita', d)) anotar(d, 'Explicación sin referencia en la esquina', titulo(d));
       if (['dato', 'explicacion'].includes(d.dataset.tipo) && !$('.nota-clave', d)) anotar(d, 'Explicación sin “Nota:”', titulo(d));
       if (d.dataset.tipo === 'orientadora' && $$('.opcion', d).length < 5) anotar(d, 'Pregunta orientadora con menos de 5 opciones', titulo(d));
+      $$('.nota-clave', d).forEach(x => { if (/^[a-záéíóúñü]/.test(x.textContent.trim())) anotar(d, 'La “Nota:” debe empezar con mayúscula', x.textContent); });
       $$('.por-verificar', d).forEach(x => anotar(d, 'Cita por verificar', x.textContent));
+      $$('.foto-vacia', d).forEach(x => anotar(d, 'Pendiente del docente (imagen o video)', x.textContent));
     });
+    if (!$('[data-sim]')) anotar(null, 'Interactivo', 'La clase no tiene ningún gráfico interactivo (data-sim)');
     const total = dias.reduce((s, d) => s + d._min, 0);
     const dur = parseFloat(meta('duracion') || '0');
     if (dur && Math.abs(total - dur) > 0.01) anotar(null, 'Tiempo', `Los folios suman ${total} min y la clase dura ${dur} min`);
@@ -403,6 +429,7 @@
     $$('.quiz').forEach(montarQuiz);
     $$('.temporizador').forEach(montarTemporizador);
     $$('.reloj-arena').forEach(montarArena);
+    $$('.dia[data-tipo="rubrica"]').forEach(montarRubrica);
     if (window.LibretaSims) window.LibretaSims.montarTodo(document);
     if (IMPRIMIR) { prepararImpresion(); return; }
 
