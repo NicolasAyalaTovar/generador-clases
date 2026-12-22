@@ -2,10 +2,20 @@
 
 ## Empezar: la página de inicio
 
-Abre `index.html` (doble clic, o http://localhost:8731 con el servidor del proyecto). Tiene dos partes:
+Abre **Libreta de clases** desde el acceso directo del escritorio o del menú Inicio. Si no existe, créalo una vez:
 
-- **Nueva clase:** escribe la asignatura, el macrotema, los temas de la sesión, la duración, la actividad y la rúbrica. Marca si es **la primera sesión del macrotema**. “Armar el pedido” lo deja listo para copiar y pegar en Claude Code con esta carpeta abierta.
-- **Biblioteca de clases:** todas tus clases agrupadas por asignatura y macrotema, con buscador. Desde cada ficha: abrir, PDF, PDF con notas, revisar estilo y “Pedir cambio” (copia un pedido para actualizar esa clase).
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/crear-acceso-directo.ps1
+```
+
+Necesita Python 3 y Claude Code (sirve el que trae la aplicación de escritorio de Claude), con la sesión iniciada: La página muestra “Conectar con Claude” cuando hace falta. Usa tu plan de Claude.
+
+- **Nueva clase:** llena el formulario y pulsa “Generar la clase”. Claude la escribe, pasa la revisión de estilo y queda en la biblioteca. Mientras genera, Claude solo puede leer, escribir en esta carpeta, buscar en la web y correr la revisión de estilo.
+- **Biblioteca de clases:** un clic en la ficha abre la presentación completa. También: PDF, PDF con notas, revisar estilo y “Pedir cambio” (si el cambio falla, la clase queda como estaba).
+
+La aplicación solo atiende a este PC (127.0.0.1) y se cierra sola tras media hora sin ventanas. Las bitácoras y respaldos quedan en `app/registro/`. Si mueves la carpeta, vuelve a crear el acceso directo.
+
+Con doble clic en `index.html` la biblioteca también funciona, pero “Generar” solo arma el pedido para copiarlo.
 
 También puedes escribir directamente en Claude Code:
 

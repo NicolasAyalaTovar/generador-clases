@@ -4,7 +4,7 @@ Este proyecto convierte un pedido corto (“clase de 90 min sobre mitosis para p
 
 Para generar o actualizar una clase usa siempre la skill **clase-nico** (`.claude/skills/clase-nico/SKILL.md`). Ahí está el flujo completo.
 
-El punto de entrada del docente es `index.html` (página de inicio): un formulario arma el pedido (asignatura, macrotema, si es la primera sesión, temas, duración, actividad y rúbrica) para pegarlo en Claude Code, y debajo está la **biblioteca de clases** para consultarlas, abrirlas, exportarlas o pedir cambios.
+El punto de entrada del docente es la aplicación **Libreta de clases** (acceso directo a `app/libreta.pyw`), que muestra `index.html`: Un formulario arma el pedido y la aplicación ejecuta Claude Code con esta skill para generar la clase y registrarla. Debajo está la **biblioteca de clases** para abrirlas, exportarlas o pedir cambios.
 
 ## Datos fijos del docente
 
@@ -20,13 +20,14 @@ Completa una vez y no se vuelven a pedir.
 
 ```
 index.html        inicio: nueva clase + biblioteca de clases
+app/              libreta.pyw (servidor local que ejecuta Claude), libreta.ico; registro/ (bitácoras y respaldos, no va a git)
 motor/            tokens.css, libreta.css, pagina.css, libreta.js, simulaciones.js  (el sistema; no se edita por clase)
 sistema-diseno/   DISENO.md: paleta, tipografías y reglas de composición
 plantillas/       primera-sesion.html y sesion-siguiente.html
 rubricas/         banco.js (banco de rúbricas por competencias), index.html, fuentes.md
 material/         fotos/, datos/, ejemplos-colombia.md  (lo que la IA genérica no tiene)
 clases/           una carpeta por clase: AAAA-MM-macrotema-sN/index.html + citas.md; biblioteca.js (generado)
-scripts/          revisar-estilo.ps1, actualizar-biblioteca.ps1, exportar-pdf.ps1
+scripts/          revisar-estilo.ps1, actualizar-biblioteca.ps1, exportar-pdf.ps1, crear-acceso-directo.ps1
 ```
 
 ## Reglas de escritura (obligatorias en todo texto visible y en las notas)

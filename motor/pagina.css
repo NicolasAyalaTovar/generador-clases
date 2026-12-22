@@ -81,6 +81,25 @@ a { color: var(--azul); }
 .pedido .pasos { font-size: 16px; color: var(--tinta-suave); margin: 0 0 14px; }
 .aviso-copiado { font-family: var(--f-mano); font-size: 26px; color: var(--musgo); margin-left: 14px; }
 
+.boton:disabled { opacity: .45; cursor: default; }
+.material { display: grid; grid-template-columns: 1fr 1fr 42px; gap: 8px; margin-bottom: 8px; }
+.material .quitar { font: inherit; font-size: 22px; cursor: pointer; background: none; border: 1px solid var(--linea); color: var(--lacre); }
+
+/* ---------- Generación en curso y conexión con Claude ---------- */
+.aviso {
+  margin-top: 26px; border: 1.5px solid var(--lacre); background: var(--papel-claro); padding: 14px 20px;
+  display: flex; gap: 20px; align-items: center; justify-content: space-between;
+}
+.aviso p { margin: 0; }
+.aviso .boton { flex: none; }
+.pedido h3 { font-size: 28px; margin: 6px 0 10px; }
+.pasos-trabajo { list-style: none; margin: 0 0 12px; padding: 0; font-size: 16px; color: var(--tinta-suave); overflow-wrap: anywhere; }
+.pasos-trabajo li:last-child { color: var(--tinta); font-weight: 600; }
+.pasos-trabajo li:last-child::before { content: "→ "; color: var(--ocre); }
+.pedido details { margin-bottom: 14px; }
+.pedido summary { cursor: pointer; }
+.pedido .pasos:empty { display: none; }
+
 /* ---------- Vista previa de la rúbrica elegida ---------- */
 .previa-rubrica { border-left: 5px solid var(--musgo); padding: 6px 0 6px 18px; font-size: 16px; }
 .previa-rubrica p { margin: 2px 0; }
@@ -102,6 +121,11 @@ a { color: var(--azul); }
   background: rgba(176, 125, 35, .28);
 }
 .ficha h4 { margin: 0; font-family: var(--f-titulo); font-size: 22px; line-height: 1.2; font-weight: 600; }
+.ficha h4 a { color: inherit; text-decoration: none; }
+.ficha .abrir-ficha::after { content: ""; position: absolute; inset: 0; } /* toda la ficha abre la presentación */
+.ficha:hover { box-shadow: 5px 7px 0 rgba(42, 33, 25, .2); }
+.ficha .acciones, .ficha .cambio { position: relative; z-index: 1; }
+.ficha .cambio textarea { width: 100%; min-height: 80px; font: inherit; font-size: 16px; padding: 8px; background: var(--papel); border: 1px solid var(--tinta-suave); margin-bottom: 6px; }
 .ficha .temas { margin: 0; padding-left: 18px; font-size: 16px; }
 .ficha .datos { font-family: var(--f-etiqueta); font-size: 12px; letter-spacing: .06em; color: var(--tinta-suave); }
 .ficha .sello { font-family: var(--f-etiqueta); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; border: 1.5px solid var(--musgo); color: var(--musgo); padding: 2px 8px; align-self: flex-start; }
@@ -148,5 +172,8 @@ a { color: var(--azul); }
 @media (max-width: 760px) {
   .hoja { padding: 32px 20px 40px 76px; margin: 0; }
   .formulario { grid-template-columns: 1fr; }
+  .material { grid-template-columns: 1fr 42px; }
+  .material .m-enlace { grid-row: 2; }
+  .aviso { flex-direction: column; align-items: flex-start; }
   h1 { font-size: 40px; }
 }

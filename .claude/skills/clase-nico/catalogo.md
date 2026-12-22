@@ -41,6 +41,14 @@ Sesión siguiente: el macrotema como título y debajo los temas de la sesión.
 </section>
 ```
 
+Con dos o más materiales, una ficha por material dentro de `.materiales` (agrega `muchos` si son 4 o más: Quedan en dos columnas). Todos los del pedido aparecen, en el mismo orden:
+```html
+<div class="materiales">
+  <div class="material-previo">Lectura<b>Título</b>Enlace o referencia</div>
+  <div class="material-previo">Video<b>Título</b>Enlace o referencia</div>
+</div>
+```
+
 ## orientadora (pregunta orientadora en dos rondas; Norman y Schmidt, 1992)
 Opción múltiple, ≥ 5 opciones, contexto cotidiano, respondible en 2 min. **Sin `data-correcta`**: la respuesta se da en el folio `respuesta`. Las dos rondas comparten `data-pregunta` y llevan las mismas opciones en el mismo orden; la ronda 2 muestra los votos de la ronda 1 bajo cada opción.
 ```html
@@ -184,6 +192,28 @@ Folio solo de texto: el motor lo centra en la hoja.
     <div class="centrado"><div class="temporizador" data-seg="720"></div></div>
   </div>
   <aside class="notas">…</aside>
+</section>
+```
+
+### trabajo en clase (equipos con un problema)
+Usa el folio `parejas` con el problema como primer elemento (`<p>`), un `rol` por integrante, los pasos y el `temporizador`. Rúbrica por defecto: `trabajo-clase`.
+
+### quiz (una pregunta por folio)
+Actividad “Quiz”: 5 preguntas si el pedido no dice cuántas, de 2 a 4 min cada una, sobre lo visto en la sesión. Al menos una interpreta una gráfica o un esquema. La respuesta se revela con R; en las notas va por qué falla cada distractor. Rúbrica por defecto: `quiz-competencias`.
+```html
+<section class="dia" data-tipo="quiz" data-min="3">
+  <h2>Pregunta 1 de 5</h2>
+  <div class="quiz">
+    <p class="enunciado">…</p>
+    <div class="opciones">
+      <div class="opcion">…</div>
+      <div class="opcion" data-correcta>…</div>
+      <div class="opcion">…</div>
+      <div class="opcion">…</div>
+    </div>
+    <div class="retro"><p>Por qué es la correcta, en una frase.</p></div>
+  </div>
+  <aside class="notas"><p>Pedir la justificación escrita antes de revelar.</p></aside>
 </section>
 ```
 

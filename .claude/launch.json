@@ -4,7 +4,7 @@
     {
       "name": "clases",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "8731", "--bind", "127.0.0.1"],
+      "runtimeArgs": ["app/libreta.pyw", "--sin-ventana"],
       "port": 8731
     }
   ]

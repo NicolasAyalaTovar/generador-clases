@@ -34,6 +34,8 @@ Rúbrica: informe-laboratorio (Laboratorio: práctica e informe)
 Indicaciones: …
 ```
 
+Otros campos que puede traer: `Material justo a tiempo (N):` con una línea numerada por material (título | enlace; van todos en el folio), `Actividad: Quiz` o `Actividad: Trabajo en clase` (ver catálogo) y `Carpeta: clases/… (meta orden: N)`, que manda sobre el nombre de carpeta del paso 2.
+
 Si el pedido es libre (“clase de 90 min sobre…”), extrae lo mismo. Si falta la duración o el nivel, asume 90 min y primer semestre. Si no está claro si es la primera sesión del macrotema, mira la biblioteca: si no hay sesiones de ese macrotema, es la primera. Dilo en el resumen.
 
 **Actualizar una clase** (“Actualiza la clase clases/…: …”): edita ese `index.html` en su lugar, conserva lo que no se pidió cambiar, vuelve a correr la revisión y la biblioteca (pasos 4 y 5).
@@ -88,7 +90,7 @@ Reglas de la secuencia:
 2. Llena los `<meta>`: `curso`, `sesion` (“Sesión 8”, la del curso), `macrotema`, `temas` (separados por “;”), `primera` (`si` o `no`), `orden` (N), `duracion`, `nivel`, `rubrica` (id del banco o vacío), `fecha` (AAAA-MM) y `<title>`. El rótulo superior muestra solo asignatura y sesión.
 3. Arma cada folio copiando el bloque de `catalogo.md`. No inventes clases CSS ni agregues `<style>`; si algo no existe, agrégalo al motor y al catálogo, y avisa.
 4. **Lo visual lo haces tú.** Esquemas, diagramas, gráficas y tablas se dibujan en SVG o HTML (`.diagrama-svg`, simulaciones, `.tabla-datos`), armados por pasos con `class="paso" data-paso="n"`. Solo se deja un espacio `foto-vacia` cuando lo necesario no se puede dibujar: una fotografía real (un espécimen, una micrografía, una persona, un lugar) o un video. En ese caso el espacio dice exactamente qué poner y se avisa en el resumen. Las fotos propias de `material/fotos/` se usan siempre que encajen.
-5. Simulaciones: `data-sim="crecimiento" | "hardy-weinberg" | "indice-mitotico"` (ver catálogo). Adapta etiquetas y parámetros al tema.
+5. Simulaciones: `data-sim="crecimiento" | "hardy-weinberg" | "indice-mitotico" | "gametos"` (ver catálogo). Adapta etiquetas y parámetros al tema.
 6. Rúbrica: si el pedido trae una, agrega el folio `rubrica` con `data-rubrica="id"` (el motor arma la tabla desde `rubricas/banco.js`) y pon el id en `<meta name="rubrica">`. Si el pedido pide una rúbrica que no existe en el banco, agrégala a `rubricas/banco.js` con la misma estructura (criterios con 4 niveles y competencia, o ítems con escala) y dilo.
 7. Datos del laboratorio: si hay CSV en `material/datos/` que sirva, inclúyelo como JSON en la simulación. Si son datos de ejemplo, el folio debe decirlo.
 8. Notas del docente en **todos** los folios (`<aside class="notas">`): qué decir en 2 o 3 frases, qué preguntar, errores conceptuales esperados, cómo manejar el tiempo.

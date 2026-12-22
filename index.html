@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Libreta de clases · Nico</title>
+  <link rel="icon" href="app/libreta.ico">
   <link rel="stylesheet" href="motor/pagina.css">
   <script src="rubricas/banco.js"></script>
   <script src="clases/biblioteca.js"></script>
@@ -14,7 +15,21 @@
     <nav><a href="#nueva" class="aqui">Nueva clase</a><a href="#biblioteca">Biblioteca</a><a href="rubricas/index.html">Banco de rúbricas</a></nav></header>
 
   <h1>Libreta de clases</h1>
-  <p class="bajada">Escribe qué clase vas a dar. Se arma el pedido para Claude Code, que genera la presentación y la guarda en la biblioteca.</p>
+  <p class="bajada">Escribe qué clase vas a dar. Claude genera la presentación con tu diseño y la guarda en la biblioteca.</p>
+
+  <div class="aviso oculto" id="aviso-claude"><p id="aviso-texto"></p><button class="boton" type="button" id="conectar">Conectar con Claude</button></div>
+
+  <!-- ============ TRABAJO EN CURSO ============ -->
+  <section class="pedido oculto" id="trabajo" aria-live="polite">
+    <span class="mono" id="t-rotulo"></span>
+    <h3 id="t-titulo"></h3>
+    <ul class="pasos-trabajo" id="t-pasos"></ul>
+    <p class="pasos" id="t-mensaje"></p>
+    <details id="t-detalle"><summary>Resumen de Claude: Supuestos, citas y pendientes</summary><pre id="t-resumen"></pre></details>
+    <a class="boton lacre" id="t-abrir" target="_blank">Abrir la clase</a>
+    <button class="boton claro" type="button" id="t-cancelar">Cancelar</button>
+    <button class="boton claro" type="button" id="t-cerrar">Cerrar</button>
+  </section>
 
   <!-- ============ NUEVA CLASE ============ -->
   <h2 id="nueva">Nueva clase</h2>
@@ -38,8 +53,9 @@
       <textarea name="temas" placeholder="Ciclo celular&#10;Fases de la mitosis"></textarea>
       <small id="ayuda-temas">Opcional en la primera sesión. En las siguientes, van en la portada debajo del macrotema.</small></label>
 
-    <label class="campo ancho" id="campo-jat"><span>Material justo a tiempo (lo que compartiste antes de clase)</span>
-      <input type="text" name="jat" placeholder="Título y enlace de la lectura o el video"></label>
+    <div class="campo ancho" id="campo-jat"><span>Material justo a tiempo (lo que compartiste antes de clase)</span>
+      <div id="materiales"></div>
+      <div><button class="boton claro" type="button" id="agregar-material">+ Agregar otro material</button></div></div>
 
     <label class="campo"><span>Duración</span>
       <select name="duracion"><option>60</option><option selected>90</option><option>120</option><option>180</option></select></label>
@@ -53,6 +69,8 @@
         <label><input type="radio" name="actividad" value="Salida de campo">Salida de campo</label>
         <label><input type="radio" name="actividad" value="Taller en parejas">Taller en parejas</label>
         <label><input type="radio" name="actividad" value="Estudio de caso">Estudio de caso</label>
+        <label><input type="radio" name="actividad" value="Quiz">Quiz</label>
+        <label><input type="radio" name="actividad" value="Trabajo en clase">Trabajo en clase</label>
       </div></div>
     <label class="campo ancho oculto" id="campo-act"><span>¿Qué harán en la actividad?</span>
       <input type="text" name="detalle" placeholder="Conteo de células en ápices de raíz de cebolla"></label>
@@ -64,13 +82,13 @@
     <label class="campo ancho"><span>Indicaciones adicionales</span>
       <textarea name="extra" placeholder="Usar el caso de la broca del café; dejar 10 min para dudas del parcial"></textarea></label>
 
-    <div class="ancho"><button class="boton lacre" type="submit">Armar el pedido</button></div>
+    <div class="ancho"><button class="boton lacre" type="submit" id="generar">Generar la clase</button></div>
   </form>
 
   <div class="pedido oculto" id="pedido">
     <span class="mono">Pedido para Claude Code</span>
     <pre id="texto-pedido"></pre>
-    <p class="pasos">Pégalo en Claude Code con esta carpeta abierta. Al terminar, la clase aparece en la biblioteca.</p>
+    <p class="pasos">Abriste la página sin la aplicación, así que la clase no se genera sola. Usa el acceso directo “Libreta de clases”, o pega este pedido en Claude Code con esta carpeta abierta.</p>
     <button class="boton" type="button" id="copiar">Copiar pedido</button><span class="aviso-copiado oculto" id="copiado">¡Copiado!</span>
   </div>
 
@@ -90,7 +108,7 @@
 (function () {
   const $ = s => document.querySelector(s);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const CLASES = window.BIBLIOTECA || [];
+  let CLASES = window.BIBLIOTECA || [];
   const RUBRICAS = window.RUBRICAS || [];
   const form = $('#form');
   const GUARDADO = 'libreta-nueva-clase';
@@ -104,6 +122,39 @@
   const PRIMERA = 'Portada · <b>Justo a tiempo</b> · <b>Pregunta orientadora</b> (5 o más opciones, 2 min) · <b>Discusión entre pares</b> (reloj de 4 min) · <b>Pregunta otra vez</b> · Dato impactante · Explicación visual con “Nota:” · Respuesta explícita · Actividad · Rúbrica · Pregunta abierta · Referencias';
   const SIGUIENTE = 'Portada con el macrotema y los <b>temas de la sesión</b> · Dato curioso · Explicación visual (esquemas, gráficas y al menos un gráfico interactivo) · Actividad · Rúbrica · Pregunta abierta · Referencias';
 
+  /* Cada actividad propone su rúbrica; se puede cambiar */
+  const ACTIVIDADES = {
+    'Laboratorio': ['informe-laboratorio', 'Conteo de células en ápices de raíz de cebolla'],
+    'Salida de campo': ['salida-campo', 'Muestreo de insectos en el campus'],
+    'Taller en parejas': ['trabajo-clase', 'Modelar la meiosis con plastilina'],
+    'Estudio de caso': ['trabajo-clase', 'Analizar un caso y proponer una explicación'],
+    'Quiz': ['quiz-competencias', '5 preguntas de opción múltiple con justificación'],
+    'Trabajo en clase': ['trabajo-clase', 'Resolver un problema en equipos de tres']
+  };
+
+  /* Materiales justo a tiempo: los que hagan falta */
+  function agregarMaterial(m) {
+    const d = document.createElement('div');
+    d.className = 'material';
+    d.innerHTML = `<input type="text" class="m-titulo" aria-label="Título del material" placeholder="Título de la lectura o el video">
+      <input type="text" class="m-enlace" aria-label="Enlace o referencia" placeholder="Enlace o referencia">
+      <button type="button" class="quitar" aria-label="Quitar este material">×</button>`;
+    d.querySelector('.m-titulo').value = (m && m.titulo) || '';
+    d.querySelector('.m-enlace').value = (m && m.enlace) || '';
+    $('#materiales').appendChild(d);
+    return d;
+  }
+  const leerMateriales = () => [...document.querySelectorAll('.material')]
+    .map(d => ({ titulo: d.querySelector('.m-titulo').value.trim(), enlace: d.querySelector('.m-enlace').value.trim() }))
+    .filter(m => m.titulo || m.enlace);
+  $('#agregar-material').addEventListener('click', () => agregarMaterial().querySelector('input').focus());
+  $('#materiales').addEventListener('click', e => {
+    if (!e.target.closest('.quitar')) return;
+    e.target.closest('.material').remove();
+    if (!$('.material')) agregarMaterial();
+    recordar();
+  });
+
   function sincronizar() {
     const primera = form.primera.checked;
     $('#estructura').innerHTML = 'Estructura: ' + (primera ? PRIMERA : SIGUIENTE);
@@ -111,6 +162,7 @@
     form.temas.required = !primera;
     $('#ayuda-temas').textContent = primera ? 'Opcional en la primera sesión.' : 'Obligatorio: van en la portada, debajo del macrotema.';
     $('#campo-act').classList.toggle('oculto', form.actividad.value === 'Ninguna');
+    if (ACTIVIDADES[form.actividad.value]) form.detalle.placeholder = ACTIVIDADES[form.actividad.value][1];
     const r = RUBRICAS.find(x => x.id === form.rubrica.value);
     $('#previa').classList.toggle('oculto', !r);
     if (r) $('#previa').innerHTML = `<p><b>${esc(r.nombre)}</b> · ${esc(r.agente.join(', '))} · ${esc(r.momento)}</p><p>${esc(r.uso)}</p><p class="mono">Competencias: ${esc(r.competencias.join(', '))} · <a href="rubricas/index.html?r=${r.id}" target="_blank">ver completa</a></p>`;
@@ -119,22 +171,29 @@
   // recordar lo último que se escribió
   try {
     const g = JSON.parse(localStorage.getItem(GUARDADO) || '{}');
+    // antes el material era un solo texto
+    (Array.isArray(g.materiales) ? g.materiales : g.jat ? [{ titulo: g.jat }] : []).forEach(agregarMaterial);
     Object.entries(g).forEach(([k, v]) => {
       const el = form.elements[k];
       if (!el) return;
       if (el.type === 'checkbox') el.checked = v; else el.value = v;
     });
   } catch (e) {}
-  form.addEventListener('input', () => {
-    const g = {};
+  if (!$('.material')) agregarMaterial();
+  function recordar() {
+    const g = { materiales: leerMateriales() };
     [...form.elements].forEach(el => { if (!el.name) return; if (el.type === 'checkbox') g[el.name] = el.checked; else if (el.type !== 'radio' || el.checked) g[el.name] = el.value; });
     try { localStorage.setItem(GUARDADO, JSON.stringify(g)); } catch (e) {}
+  }
+  form.addEventListener('input', e => {
+    if (e.target.name === 'actividad') form.rubrica.value = (ACTIVIDADES[e.target.value] || [''])[0];
     sincronizar();
+    recordar();
   });
   sincronizar();
 
   const mayus = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
-  form.addEventListener('submit', e => {
+  form.addEventListener('submit', async e => {
     e.preventDefault();
     const f = form.elements;
     const temas = f.temas.value.split('\n').map(t => t.trim()).filter(Boolean);
@@ -145,12 +204,19 @@
     L.push(`Macrotema: ${mayus(f.macrotema.value.trim())}`);
     L.push(`Primera sesión del macrotema: ${f.primera.checked ? 'Sí (estructura completa con pregunta orientadora en dos rondas)' : 'No (sesión siguiente)'}`);
     if (temas.length) L.push(`Temas de la sesión: ${temas.map(mayus).join('; ')}`);
-    if (f.primera.checked && f.jat.value.trim()) L.push(`Material justo a tiempo: ${f.jat.value.trim()}`);
+    const mat = f.primera.checked ? leerMateriales() : [];
+    if (mat.length) L.push(`Material justo a tiempo (${mat.length}):`, ...mat.map((m, i) => `  ${i + 1}. ${[m.titulo, m.enlace].filter(Boolean).join(' | ')}`));
     L.push(`Duración: ${f.duracion.value} min`);
     L.push(`Nivel: ${mayus(f.nivel.value.trim())}`);
     L.push(`Actividad: ${f.actividad.value}${f.actividad.value !== 'Ninguna' && f.detalle.value.trim() ? '. ' + mayus(f.detalle.value.trim()) : ''}`);
     L.push(`Rúbrica: ${r ? r.id + ' (' + r.nombre + ')' : 'Ninguna'}`);
     if (f.extra.value.trim()) L.push(`Indicaciones: ${mayus(f.extra.value.trim())}`);
+    if (APP) {
+      $('#generar').disabled = true;
+      await pedir('/api/generar', { macrotema: mayus(f.macrotema.value.trim()), pedido: L.join('\n') });
+      $('#generar').disabled = corriendo;
+      return;
+    }
     $('#texto-pedido').textContent = L.join('\n');
     $('#pedido').classList.remove('oculto');
     $('#pedido').scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -164,8 +230,100 @@
     setTimeout(() => $('#copiado').classList.add('oculto'), 2000);
   });
 
+  /* ---------- La aplicación local (app/libreta.pyw) ---------- */
+  let APP = null, corriendo = false, visto = null, reloj = null;
+  const traer = async (ruta, opciones) => { const r = await fetch(ruta, opciones); return r.json(); };
+
+  async function conocerApp(forzar) {
+    if (!location.protocol.startsWith('http')) return;
+    try {
+      const e = await traer('/api/estado' + (forzar ? '?forzar' : ''));
+      if (e.app !== 'libreta-de-clases') return;
+      APP = e;
+    } catch (err) { return; }
+    const lista = APP.claude === 'lista';
+    $('#aviso-claude').classList.toggle('oculto', lista);
+    $('#conectar').classList.toggle('oculto', APP.claude === 'falta');
+    $('#aviso-texto').textContent = APP.claude === 'falta'
+      ? 'No encontré Claude Code en este PC. Instala la aplicación de Claude y vuelve a abrir la libreta. La biblioteca funciona igual.'
+      : 'Para generar clases, conecta la libreta con tu cuenta de Claude. La biblioteca funciona sin conectarla.';
+    return lista;
+  }
+
+  async function pedir(ruta, datos) {
+    let r;
+    try {
+      r = await traer(ruta, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Libreta': APP.token }, body: JSON.stringify(datos || {}) });
+    } catch (e) { r = { error: 'La aplicación se cerró. Ábrela otra vez con el acceso directo.' }; }
+    if (r.conectar) { await conocerApp(true); $('#aviso-claude').scrollIntoView({ behavior: 'smooth', block: 'center' }); return false; }
+    if (r.error) { alert(r.error); return false; }
+    if (r.id) { mostrar(r); $('#trabajo').scrollIntoView({ behavior: 'smooth', block: 'center' }); seguir(); }
+    return true;
+  }
+
+  function mostrar(t) {
+    corriendo = t.estado === 'corriendo';
+    $('#generar').disabled = corriendo;
+    const oculto = !t.id || (!corriendo && t.id === cerrado());
+    $('#trabajo').classList.toggle('oculto', oculto);
+    if (oculto) return;
+    const min = Math.floor(t.segundos / 60), seg = String(t.segundos % 60).padStart(2, '0');
+    const rotulos = { corriendo: t.tipo === 'cambio' ? 'Cambiando la clase' : 'Generando la clase', listo: 'Clase lista en la biblioteca', error: 'No se pudo terminar', cancelado: 'Cancelada' };
+    $('#t-rotulo').textContent = `${rotulos[t.estado]} · ${min}:${seg}`;
+    $('#t-titulo').textContent = t.titulo;
+    $('#t-pasos').innerHTML = corriendo ? t.pasos.map(p => `<li>${esc(p)}</li>`).join('') : '';
+    $('#t-mensaje').textContent = corriendo ? 'Tarda varios minutos. Puedes seguir usando la biblioteca, pero no apagues el PC.'
+      : t.estado === 'listo' ? (t.avisos ? `La revisión de estilo dejó ${t.avisos} aviso(s). Ábrela con “Revisar” para verlos.` : 'Pasó la revisión de estilo sin hallazgos.')
+      : t.mensaje + (t.tipo === 'cambio' ? ' La clase quedó como estaba.' : ' Tu formulario sigue lleno para intentarlo otra vez.');
+    $('#t-resumen').textContent = t.resumen || '';
+    $('#t-detalle').classList.toggle('oculto', !t.resumen || t.estado !== 'listo');
+    $('#t-abrir').classList.toggle('oculto', t.estado !== 'listo');
+    $('#t-abrir').href = `clases/${t.carpeta}/index.html`;
+    $('#t-cancelar').classList.toggle('oculto', !corriendo);
+    $('#t-cerrar').classList.toggle('oculto', corriendo);
+    $('#t-cerrar').onclick = () => { try { localStorage.setItem('libreta-visto', t.id); } catch (e) {} visto = t.id; $('#trabajo').classList.add('oculto'); };
+  }
+  const cerrado = () => { try { return localStorage.getItem('libreta-visto') || visto; } catch (e) { return visto; } };
+
+  // sigue el trabajo; en reposo, el llamado cada minuto le dice a la aplicación que la ventana sigue abierta
+  async function seguir() {
+    clearTimeout(reloj);
+    const antes = corriendo;
+    try {
+      mostrar(await traer('/api/trabajo'));
+      if (antes && !corriendo) { conocerApp(true); recargarBiblioteca(); }
+    } catch (e) { if (antes) $('#t-mensaje').textContent = 'Se perdió la conexión con la aplicación. Ábrela otra vez con el acceso directo.'; }
+    reloj = setTimeout(seguir, corriendo ? 2000 : 60000);
+  }
+
+  function recargarBiblioteca() {
+    const s = document.createElement('script');
+    s.src = 'clases/biblioteca.js?' + Date.now();
+    s.onload = () => { CLASES = window.BIBLIOTECA || []; opcionesCurso(); pintar(); s.remove(); };
+    document.head.appendChild(s);
+  }
+
+  $('#t-cancelar').addEventListener('click', () => { if (confirm('¿Cancelar? Lo que Claude lleva escrito no llega a la biblioteca.')) pedir('/api/cancelar'); });
+  $('#conectar').addEventListener('click', async () => {
+    if (!await pedir('/api/conectar')) return;
+    $('#aviso-texto').textContent = 'Se abrió una ventana negra y tu navegador: Inicia sesión con tu cuenta de Claude. Este aviso desaparece solo.';
+    for (let i = 0; i < 100; i++) {
+      await new Promise(r => setTimeout(r, 4000));
+      const e = await traer('/api/estado?forzar').catch(() => null);
+      if (e && e.claude === 'lista') return conocerApp();
+    }
+    conocerApp(true);
+  });
+  conocerApp().then(() => { if (APP) seguir(); });
+
   /* ---------- Biblioteca ---------- */
-  [...new Set(CLASES.map(c => c.curso))].sort().forEach(c => $('#filtro-curso').insertAdjacentHTML('beforeend', `<option>${esc(c)}</option>`));
+  function opcionesCurso() {
+    const ya = $('#filtro-curso').value;
+    $('#filtro-curso').innerHTML = '<option value="">Todas las asignaturas</option>' +
+      [...new Set(CLASES.map(c => c.curso))].sort().map(c => `<option>${esc(c)}</option>`).join('');
+    $('#filtro-curso').value = ya;
+  }
+  opcionesCurso();
 
   function ficha(c) {
     const url = `clases/${c.carpeta}/index.html`;
@@ -173,17 +331,18 @@
     const pend = c.pendientes ? `<span class="pendientes">${c.pendientes} pendiente(s): citas por verificar o espacios para imagen o video</span>` : '';
     return `<article class="ficha">
       <span class="sello ${c.primera ? '' : 'sig'}">${c.primera ? 'Inicio del macrotema' : 'Sesión siguiente'}</span>
-      <h4>${esc(c.titulo)}</h4>
+      <h4><a class="abrir-ficha" href="${url}" target="_blank">${esc(c.titulo)}</a></h4>
       ${c.temas && c.temas.length ? '<ul class="temas">' + c.temas.map(t => `<li>${esc(t)}</li>`).join('') + '</ul>' : ''}
       <span class="datos">${esc(c.sesion)} · ${esc(c.duracion)} min · ${c.folios} folios${c.fecha ? ' · ' + esc(c.fecha) : ''}${r ? '<br>Rúbrica: ' + esc(r.nombre) : ''}</span>
       ${pend}
       <div class="acciones">
-        <a class="principal" href="${url}" target="_blank">Abrir</a>
+        <a class="principal" href="${url}" target="_blank">Abrir presentación</a>
         <a href="${url}?imprimir" target="_blank">PDF</a>
         <a href="${url}?imprimir&amp;notas" target="_blank">PDF con notas</a>
         <a href="${url}?revisar" target="_blank">Revisar</a>
         <button type="button" data-cambio="${esc(c.carpeta)}">Pedir cambio</button>
       </div>
+      <form class="cambio oculto"><textarea required aria-label="Qué quieres cambiar" placeholder="Qué quieres cambiar: Agrega un folio sobre…"></textarea><button class="boton" type="submit">Hacer el cambio</button></form>
     </article>`;
   }
 
@@ -204,9 +363,21 @@
   $('#lista').addEventListener('click', async e => {
     const b = e.target.closest('[data-cambio]');
     if (!b) return;
+    if (APP) {
+      const f = b.closest('.ficha').querySelector('.cambio');
+      f.classList.toggle('oculto');
+      if (!f.classList.contains('oculto')) f.querySelector('textarea').focus();
+      return;
+    }
     const t = `/clase-nico Actualiza la clase clases/${b.dataset.cambio}: `;
     try { await navigator.clipboard.writeText(t); b.textContent = 'Copiado: pégalo y escribe el cambio'; }
     catch (err) { prompt('Copia este pedido y escribe el cambio al final:', t); }
+  });
+  $('#lista').addEventListener('submit', e => {
+    e.preventDefault();
+    const ficha = e.target.closest('.ficha');
+    pedir('/api/cambiar', { carpeta: ficha.querySelector('[data-cambio]').dataset.cambio, titulo: ficha.querySelector('h4').textContent, cambio: e.target.querySelector('textarea').value })
+      .then(ok => { if (ok) e.target.classList.add('oculto'); });
   });
   pintar();
 })();
