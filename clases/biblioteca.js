@@ -22,8 +22,8 @@ window.BIBLIOTECA = [
     {
         "carpeta":  "2026-12-mitosis-s1",
         "titulo":  "Mitosis: Cómo una célula se vuelve dos sin perder nada",
-        "curso":  "Biología celular",
-        "sesion":  "Sesión 7",
+        "curso":  "Biología",
+        "sesion":  "Sesión 1",
         "macrotema":  "Mitosis",
         "temas":  [
                       "Ciclo celular",
@@ -32,7 +32,7 @@ window.BIBLIOTECA = [
                   ],
         "primera":  true,
         "orden":  1,
-        "duracion":  90,
+        "duracion":  60,
         "nivel":  "Primer semestre",
         "rubrica":  "informe-laboratorio",
         "fecha":  "2026-12",
@@ -42,8 +42,8 @@ window.BIBLIOTECA = [
     {
         "carpeta":  "2026-12-mitosis-s2",
         "titulo":  "Mitosis",
-        "curso":  "Biología celular",
-        "sesion":  "Sesión 8",
+        "curso":  "Biología",
+        "sesion":  "Sesión 2",
         "macrotema":  "Mitosis",
         "temas":  [
                       "Meiosis I",
@@ -51,7 +51,7 @@ window.BIBLIOTECA = [
                   ],
         "primera":  false,
         "orden":  2,
-        "duracion":  90,
+        "duracion":  60,
         "nivel":  "Primer semestre",
         "rubrica":  "trabajo-clase",
         "fecha":  "2026-12",
