@@ -98,6 +98,7 @@
     <input type="search" id="buscar" placeholder="Buscar por tema, macrotema o asignatura">
     <select id="filtro-curso"><option value="">Todas las asignaturas</option></select>
   </div>
+  <div class="aviso hecho oculto" id="hecho" role="status"><p id="hecho-texto"></p><button class="boton claro" type="button" id="deshacer">Deshacer</button></div>
   <div id="lista"></div>
 
   <datalist id="cursos"><option>Biología celular</option><option>Genética</option><option>Ecología</option><option>Entomología</option></datalist>
@@ -258,7 +259,7 @@
     if (r.conectar) { await conocerApp(true); $('#aviso-claude').scrollIntoView({ behavior: 'smooth', block: 'center' }); return false; }
     if (r.error) { alert(r.error); return false; }
     if (r.id) { mostrar(r); $('#trabajo').scrollIntoView({ behavior: 'smooth', block: 'center' }); seguir(); }
-    return true;
+    return r;
   }
 
   function mostrar(t) {
@@ -314,7 +315,7 @@
     }
     conocerApp(true);
   });
-  conocerApp().then(() => { if (APP) seguir(); });
+  conocerApp().then(() => { if (APP) { pintar(); seguir(); } });
 
   /* ---------- Biblioteca ---------- */
   function opcionesCurso() {
@@ -341,8 +342,17 @@
         <a href="${url}?imprimir&amp;notas" target="_blank">PDF con notas</a>
         <a href="${url}?revisar" target="_blank">Revisar</a>
         <button type="button" data-cambio="${esc(c.carpeta)}">Pedir cambio</button>
+        ${APP ? '<button type="button" data-editar>Editar datos</button><button type="button" class="peligro" data-eliminar>Eliminar</button>' : ''}
       </div>
-      <form class="cambio oculto"><textarea required aria-label="Qué quieres cambiar" placeholder="Qué quieres cambiar: Agrega un folio sobre…"></textarea><button class="boton" type="submit">Hacer el cambio</button></form>
+      <form class="cambio editar oculto">
+        <label class="ancho">Asignatura<input name="curso" list="cursos" required maxlength="80" value="${esc(c.curso)}"></label>
+        <label>Sesión<input name="sesion" type="number" min="1" max="200" required value="${esc((String(c.sesion).match(/\d+/) || [''])[0])}"></label>
+        <label>Tiempo (min)<input name="duracion" type="number" min="1" max="480" required value="${esc(c.duracion)}"></label>
+        <label class="ancho">Rúbrica<select name="rubrica"><option value="">Sin rúbrica</option>${RUBRICAS.map(x => `<option value="${x.id}"${x.id === c.rubrica ? ' selected' : ''}>${esc(x.nombre)}</option>`).join('')}</select></label>
+        <small class="ancho">Si cambias el tiempo, se reparten los minutos de las explicaciones y la actividad.</small>
+        <button class="boton" type="submit">Guardar</button>
+      </form>
+      <form class="cambio pedir oculto"><textarea required aria-label="Qué quieres cambiar" placeholder="Qué quieres cambiar: Agrega un folio sobre…"></textarea><button class="boton" type="submit">Hacer el cambio</button></form>
     </article>`;
   }
 
@@ -360,13 +370,41 @@
   }
   $('#buscar').addEventListener('input', pintar);
   $('#filtro-curso').addEventListener('change', pintar);
+  /* Editar datos y eliminar: Los hace la aplicación, sin Claude, y se pueden deshacer */
+  const datosFicha = nodo => {
+    const f = nodo.closest('.ficha');
+    const c = CLASES.find(x => x.carpeta === f.querySelector('[data-cambio]').dataset.cambio);
+    return { carpeta: c.carpeta, nombre: `${c.titulo} (${c.sesion})` };
+  };
+  let copia = null;
+  async function cambiarClase(ruta, datos, mensaje) {
+    const r = await pedir(ruta, datos);
+    if (!r) return;
+    copia = r.copia || null;
+    $('#hecho-texto').textContent = [mensaje, ...(r.avisos || [])].join(' ');
+    $('#deshacer').classList.toggle('oculto', !copia);
+    $('#hecho').classList.remove('oculto');
+    recargarBiblioteca();
+  }
+  $('#deshacer').addEventListener('click', () => { if (copia) cambiarClase('/api/restaurar', { copia }, 'Listo: La clase quedó como estaba.'); });
   $('#lista').addEventListener('click', async e => {
+    const abrirForm = (boton, cual) => {
+      const ficha = boton.closest('.ficha'), f = ficha.querySelector(cual);
+      ficha.querySelectorAll('.cambio').forEach(x => x.classList.toggle('oculto', x !== f || !f.classList.contains('oculto')));
+      if (!f.classList.contains('oculto')) f.querySelector('input, textarea').focus();
+    };
+    const ed = e.target.closest('[data-editar]');
+    if (ed) return abrirForm(ed, '.editar');
+    const el = e.target.closest('[data-eliminar]');
+    if (el) {
+      const d = datosFicha(el);
+      if (confirm(`¿Eliminar “${d.nombre}” de la biblioteca?`)) cambiarClase('/api/eliminar', { carpeta: d.carpeta }, `Eliminaste “${d.nombre}”.`);
+      return;
+    }
     const b = e.target.closest('[data-cambio]');
     if (!b) return;
     if (APP) {
-      const f = b.closest('.ficha').querySelector('.cambio');
-      f.classList.toggle('oculto');
-      if (!f.classList.contains('oculto')) f.querySelector('textarea').focus();
+      abrirForm(b, '.pedir');
       return;
     }
     const t = `/clase-nico Actualiza la clase clases/${b.dataset.cambio}: `;
@@ -376,6 +414,11 @@
   $('#lista').addEventListener('submit', e => {
     e.preventDefault();
     const ficha = e.target.closest('.ficha');
+    if (e.target.classList.contains('editar')) {
+      const d = datosFicha(ficha);
+      cambiarClase('/api/editar', { carpeta: d.carpeta, ...Object.fromEntries(new FormData(e.target)) }, `Guardaste los datos de “${d.nombre}”.`);
+      return;
+    }
     pedir('/api/cambiar', { carpeta: ficha.querySelector('[data-cambio]').dataset.cambio, titulo: ficha.querySelector('h4').textContent, cambio: e.target.querySelector('textarea').value })
       .then(ok => { if (ok) e.target.classList.add('oculto'); });
   });

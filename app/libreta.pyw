@@ -9,6 +9,7 @@ Solo usa la biblioteca estándar de Python.
 """
 import datetime
 import glob
+import html as codigo
 import json
 import os
 import re
@@ -32,6 +33,7 @@ MINUTOS_INACTIVA = 30
 SIN_CONSOLA = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
 CONSOLA_NUEVA = getattr(subprocess, 'CREATE_NEW_CONSOLE', 0)
 TOKEN = secrets.token_urlsafe(24)
+VERSION = int(os.path.getmtime(os.path.abspath(__file__)))
 
 # Lo único que Claude puede hacer sin preguntar mientras genera una clase
 REVISAR = 'powershell -ExecutionPolicy Bypass -File scripts/revisar-estilo.ps1:*'
@@ -293,6 +295,206 @@ def vista_trabajo():
     return v
 
 
+# ---------------------------------------------------------------- Editar datos y eliminar (sin Claude)
+
+# Folios cuyo tiempo depende del método, no de la duración: no se estiran ni se encogen
+TIEMPO_FIJO = {'portada', 'justo-a-tiempo', 'orientadora', 'pares', 'dato', 'rubrica', 'respuesta',
+               'pregunta-abierta', 'referencias'}
+ACTIVIDADES = {'laboratorio', 'parejas', 'datos', 'quiz'}
+MIN_RUBRICA = 2
+FOLIO = re.compile(r'(?:[ \t]*<!--[^\n]*-->\n)?[ \t]*<section class="dia"[^>]*>.*?</section>[ \t]*\n?', re.S)
+FOLIO_RUBRICA = """  <!-- 00 · RÚBRICA · 2 min -->
+  <section class="dia" data-tipo="rubrica" data-min="2" data-rubrica="%s">
+    <h2>Así se evaluará la sesión</h2>
+    <aside class="notas">
+      <p>Mostrar los criterios antes de empezar la actividad y preguntar si alguno no está claro.</p>
+    </aside>
+  </section>
+
+"""
+candado_clases = threading.Lock()
+
+
+class NoSePuede(Exception):
+    """Lleva el mensaje para el docente."""
+
+
+def atributo(folio, nombre):
+    m = re.search(r'<section[^>]*\b%s="([^"]*)"' % nombre, folio)
+    return m.group(1) if m else ''
+
+
+def poner_meta(html, nombre, valor):
+    nueva = f'<meta name="{nombre}" content="{codigo.escape(valor)}"'
+    html, n = re.subn(r'<meta name="%s" content="[^"]*"' % nombre, lambda _: nueva, html, count=1)
+    if not n:
+        raise NoSePuede(f'La clase no tiene el dato “{nombre}”. Usa “Pedir cambio”.')
+    return html
+
+
+def repartir(folios, duracion, escalar_relojes):
+    """Ajusta data-min para que la suma sea la duración, en proporción a lo que duraba cada folio."""
+    minutos = [int(atributo(f, 'data-min') or 0) for f in folios]
+    libres = [i for i, f in enumerate(folios) if atributo(f, 'data-tipo') not in TIEMPO_FIJO]
+    fijos = sum(minutos) - sum(minutos[i] for i in libres)
+    piso = {i: min(2, max(1, minutos[i])) for i in libres}
+    if not libres or duracion < fijos + sum(piso.values()):
+        raise NoSePuede(f'Esta clase necesita al menos {fijos + sum(piso.values())} min con los folios que tiene. '
+                        'Para acortarla más, usa “Pedir cambio”.')
+    sobra = duracion - fijos - sum(piso.values())
+    peso = {i: max(0, minutos[i] - piso[i]) for i in libres}
+    if not sum(peso.values()):
+        peso = dict.fromkeys(libres, 1)
+    exacto = {i: sobra * peso[i] / sum(peso.values()) for i in libres}
+    nuevos = {i: piso[i] + int(exacto[i]) for i in libres}
+    for i in sorted(libres, key=lambda i: int(exacto[i]) - exacto[i])[:duracion - fijos - sum(nuevos.values())]:
+        nuevos[i] += 1
+    cambiados = set()
+    for i in libres:
+        antes, ahora = minutos[i], nuevos[i]
+        if antes == ahora:
+            continue
+        cambiados.add(i)
+        f = re.sub(r'(<section[^>]*\bdata-min=")\d+', lambda m: m.group(1) + str(ahora), folios[i], count=1)
+        f = re.sub(r'\A([ \t]*<!--[^\n]* · )\d+( min -->)', lambda m: m.group(1) + str(ahora) + m.group(2), f)
+
+        def reloj(m):
+            seg = int(m.group(2))
+            if escalar_relojes and antes:
+                seg = max(60, round(seg * ahora / antes / 60) * 60)
+            return m.group(1) + str(min(seg, ahora * 60))
+        folios[i] = re.sub(r'(class="temporizador"[^>]*data-seg=")(\d+)', reloj, f)
+    return cambiados
+
+
+def editar_html(html, curso, sesion, duracion, rubrica):
+    """Devuelve (html nuevo, avisos para el docente)."""
+    antes = {k: codigo.unescape(leer_meta(html, k)) for k in ('curso', 'duracion', 'rubrica')}
+    html = poner_meta(html, 'curso', curso)
+    html = poner_meta(html, 'sesion', f'Sesión {sesion}')
+    html = poner_meta(html, 'duracion', str(duracion))
+    html = poner_meta(html, 'rubrica', rubrica)
+    html = re.sub(r'(<title>[^<]*?)%s(</title>)' % re.escape(codigo.escape(antes['curso'])),
+                  lambda m: m.group(1) + codigo.escape(curso) + m.group(2), html, count=1)
+
+    cambia_tiempo, cambia_rubrica = str(duracion) != antes['duracion'], rubrica != antes['rubrica']
+    if not cambia_tiempo and not cambia_rubrica:
+        return html, []
+    hallados = list(FOLIO.finditer(html))
+    if len(hallados) != html.count('<section class="dia"'):
+        raise NoSePuede('No reconozco la estructura de esta clase. Usa “Pedir cambio”.')
+    inicio, fin = hallados[0].start(), hallados[-1].end()
+    folios = [html[m.start():(hallados[k + 1].start() if k + 1 < len(hallados) else fin)]
+              for k, m in enumerate(hallados)]
+    avisos, movido = [], None
+    if cambia_rubrica:
+        tipos = [atributo(f, 'data-tipo') for f in folios]
+        lugar = tipos.index('rubrica') if 'rubrica' in tipos else None
+        if lugar is not None:
+            del folios[lugar]
+        if rubrica:
+            nuevo = lugar
+            if nuevo is None:
+                nuevo = next((i for i, x in enumerate(tipos) if x in ACTIVIDADES),
+                             next((i for i, x in enumerate(tipos) if x in ('pregunta-abierta', 'referencias')), len(tipos)))
+            folios.insert(nuevo, FOLIO_RUBRICA % rubrica)
+            if 'rubricas/banco.js' not in html:
+                script = '<script src="../../rubricas/banco.js" defer></script>\n  '
+                corte = re.search(r'<script[^>]*motor/libreta\.js', html).start()
+                html = html[:corte] + script + html[corte:]
+                inicio, fin = inicio + len(script), fin + len(script)
+        if (lugar is None) == bool(rubrica):  # apareció o desapareció un folio
+            movido = (nuevo if rubrica else lugar) + 1
+    cambiados = repartir(folios, duracion, cambia_tiempo)
+
+    for i, f in enumerate(folios):
+        folios[i] = re.sub(r'\A([ \t]*<!-- )\d+( · )', lambda m: f'{m.group(1)}{i + 1:02d}{m.group(2)}', f)
+    texto = [re.sub(r'<!--.*?-->|<[^>]+>', ' ', f, flags=re.S) for f in folios]
+    hablan = [i + 1 for i in sorted(cambiados) if re.search(r'\b\d+\s*min', texto[i])]
+    if hablan:
+        avisos.append('Revisa los minutos escritos en el texto o las notas de estos folios: '
+                      + ', '.join(map(str, hablan)) + '.')
+    if movido:
+        citan = [i + 1 for i, x in enumerate(texto) for n in re.findall(r'\bfolios? (\d+)', x) if int(n) >= movido]
+        if citan:
+            avisos.append('Cambió la numeración: Revisa las menciones a otros folios en: '
+                          + ', '.join(map(str, sorted(set(citan)))) + '.')
+    return html[:inicio] + ''.join(folios) + html[fin:], avisos
+
+
+def rubricas_del_banco():
+    with open(os.path.join(RAIZ, 'rubricas', 'banco.js'), encoding='utf-8') as f:
+        return set(re.findall(r"^\s*id: '([\w-]+)'", f.read(), re.M))
+
+
+def copia_de(tipo, carpeta):
+    """Ruta con sello único dentro de registro/, para poder deshacer."""
+    base = os.path.join(REGISTRO, tipo)
+    os.makedirs(base, exist_ok=True)
+    return os.path.join(base, f'{datetime.datetime.now():%Y%m%d-%H%M%S}-{secrets.token_hex(2)}-{carpeta}')
+
+
+def registrar():
+    if guion('actualizar-biblioteca.ps1').returncode:
+        raise NoSePuede('El cambio se hizo, pero no se pudo actualizar la biblioteca. Vuelve a abrir la aplicación.')
+
+
+def comprobar_libre(carpeta):
+    if trabajo['estado'] == 'corriendo' and trabajo['carpeta'] == carpeta:
+        raise NoSePuede('Claude está trabajando en esa clase. Espera a que termine.')
+
+
+def editar_datos(carpeta, d):
+    curso = ' '.join(str(d.get('curso', '')).split())
+    rubrica = str(d.get('rubrica', ''))
+    try:
+        sesion, duracion = int(d.get('sesion')), int(d.get('duracion'))
+    except (TypeError, ValueError):
+        raise NoSePuede('La sesión y el tiempo deben ser números.')
+    if not curso or len(curso) > 80 or not 1 <= sesion <= 200 or not 1 <= duracion <= 480:
+        raise NoSePuede('Revisa los datos: Falta la asignatura, o la sesión o el tiempo no son válidos.')
+    if rubrica and rubrica not in rubricas_del_banco():
+        raise NoSePuede('Esa rúbrica no está en el banco.')
+    ruta = os.path.join(CLASES, carpeta, 'index.html')
+    with open(ruta, encoding='utf-8', newline='') as f:
+        original = f.read()
+    nuevo, avisos = editar_html(original.replace('\r\n', '\n'), curso, sesion, duracion, rubrica)
+    copia = copia_de('respaldos', carpeta)
+    shutil.copytree(os.path.join(CLASES, carpeta), copia)
+    with open(ruta + '.tmp', 'w', encoding='utf-8', newline='\r\n' if '\r\n' in original else '\n') as f:
+        f.write(nuevo)
+    os.replace(ruta + '.tmp', ruta)
+    registrar()
+    return {'ok': True, 'copia': 'respaldos/' + os.path.basename(copia), 'avisos': avisos}
+
+
+def eliminar(carpeta):
+    """No borra: mueve la clase a app/registro/eliminadas."""
+    copia = copia_de('eliminadas', carpeta)
+    try:
+        os.rename(os.path.join(CLASES, carpeta), copia)
+    except OSError:
+        raise NoSePuede('No pude eliminarla: Otro programa tiene abierta esa carpeta.')
+    registrar()
+    return {'ok': True, 'copia': 'eliminadas/' + os.path.basename(copia)}
+
+
+def restaurar(copia):
+    m = re.fullmatch(r'(eliminadas|respaldos)/(\d{8}-\d{6}-[0-9a-f]{4}-([\w-]+))', copia)
+    origen = os.path.join(REGISTRO, m.group(1), m.group(2)) if m else ''
+    if not os.path.isdir(origen):
+        raise NoSePuede('Ya no encuentro esa copia.')
+    destino = os.path.join(CLASES, m.group(3))
+    comprobar_libre(m.group(3))
+    if os.path.isdir(destino):
+        if m.group(1) == 'eliminadas':
+            raise NoSePuede('Ya hay otra clase con ese nombre de carpeta.')
+        os.rename(destino, copia_de('respaldos', m.group(3)))
+    shutil.copytree(origen, destino)
+    registrar()
+    return {'ok': True}
+
+
 # ---------------------------------------------------------------- Servidor local
 
 inactiva = 0
@@ -346,7 +548,7 @@ class Pagina(SimpleHTTPRequestHandler):
         if ruta == '/api/estado':
             self.json({'app': 'libreta-de-clases', 'token': TOKEN, 'claude': estado_claude('forzar' in self.path)})
         elif ruta == '/api/hola':
-            self.json({'app': 'libreta-de-clases'})
+            self.json({'app': 'libreta-de-clases', 'version': VERSION})
         elif ruta == '/api/trabajo':
             self.json(vista_trabajo())
         elif self.reservada():
@@ -382,6 +584,25 @@ class Pagina(SimpleHTTPRequestHandler):
                 return self.json({'error': 'Escribe qué quieres cambiar.'}, 400)
             self.lanzar('cambio', carpeta, str(d.get('titulo') or carpeta),
                         f'/clase-nico Actualiza la clase clases/{carpeta}: {cambio}')
+        elif self.path in ('/api/editar', '/api/eliminar', '/api/restaurar'):
+            try:
+                with candado_clases:
+                    if self.path == '/api/restaurar':
+                        return self.json(restaurar(str(d.get('copia', ''))))
+                    carpeta = str(d.get('carpeta', ''))
+                    if not re.fullmatch(r'[^\W_][\w-]*', carpeta) or not os.path.isfile(os.path.join(CLASES, carpeta, 'index.html')):
+                        raise NoSePuede('No encuentro esa clase. Recarga la página.')
+                    comprobar_libre(carpeta)
+                    self.json(eliminar(carpeta) if self.path == '/api/eliminar' else editar_datos(carpeta, d))
+            except NoSePuede as e:
+                self.json({'error': str(e)}, 409)
+            except (OSError, UnicodeDecodeError, subprocess.SubprocessError) as e:
+                self.json({'error': f'No se pudo completar: {e}'}, 500)
+        elif self.path == '/api/cerrar':  # una versión más nueva de la aplicación toma el relevo
+            if trabajo['estado'] == 'corriendo':
+                return self.json({'error': 'Hay una clase en camino.'}, 409)
+            self.json({'ok': True})
+            threading.Thread(target=self.server.shutdown, daemon=True).start()
         elif self.path == '/api/cancelar':
             if trabajo['estado'] == 'corriendo':
                 trabajo['cancelar'] = True
@@ -410,17 +631,38 @@ class Servidor(ThreadingHTTPServer):
 
 
 def responde(puerto):
+    """Versión de la libreta que atiende en ese puerto, o None."""
     try:
         with urllib.request.urlopen(f'http://127.0.0.1:{puerto}/api/hola', timeout=1) as r:
-            return json.load(r).get('app') == 'libreta-de-clases'
+            d = json.load(r)
+            return d.get('version', 0) if d.get('app') == 'libreta-de-clases' else None
     except (OSError, ValueError, AttributeError):
-        return False
+        return None
 
 
 def abierta_en():
     """Puerto de una libreta ya abierta. Consulta todos a la vez: un puerto cerrado tarda en Windows."""
     with ThreadPoolExecutor(len(PUERTOS)) as grupo:
-        return next((p for p, si in zip(PUERTOS, grupo.map(responde, PUERTOS)) if si), None)
+        for puerto, version in zip(PUERTOS, grupo.map(responde, PUERTOS)):
+            if version is not None and (version == VERSION or not relevar(puerto)):
+                return puerto
+    return None
+
+
+def relevar(puerto):
+    """Cierra una libreta de otra versión para que esta ocupe su lugar. False si está generando una clase."""
+    base = f'http://127.0.0.1:{puerto}/api/'
+    try:
+        with urllib.request.urlopen(base + 'estado', timeout=40) as r:
+            token = json.load(r)['token']
+        urllib.request.urlopen(urllib.request.Request(base + 'cerrar', b'{}', {'X-Libreta': token}), timeout=5).close()
+    except (OSError, ValueError, KeyError):
+        return False
+    for _ in range(20):
+        if responde(puerto) is None:
+            return True
+        time.sleep(.2)
+    return False
 
 
 def abrir_ventana(puerto):
@@ -467,6 +709,7 @@ def main():
         abrir_ventana(puerto)
         threading.Thread(target=vigilar, args=(servidor,), daemon=True).start()
     servidor.serve_forever()
+    servidor.server_close()
 
 
 if __name__ == '__main__':

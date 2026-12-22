@@ -126,6 +126,13 @@ a { color: var(--azul); }
 .ficha:hover { box-shadow: 5px 7px 0 rgba(42, 33, 25, .2); }
 .ficha .acciones, .ficha .cambio { position: relative; z-index: 1; }
 .ficha .cambio textarea { width: 100%; min-height: 80px; font: inherit; font-size: 16px; padding: 8px; background: var(--papel); border: 1px solid var(--tinta-suave); margin-bottom: 6px; }
+.ficha .acciones .peligro { color: var(--lacre); border-color: var(--lacre); }
+.ficha .editar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; border-top: 1px dashed var(--linea); padding-top: 10px; }
+.ficha .editar .ancho { grid-column: 1 / -1; }
+.ficha .editar label { font-family: var(--f-etiqueta); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--tinta-suave); }
+.ficha .editar input, .ficha .editar select { display: block; width: 100%; font: 16px var(--f-texto); letter-spacing: 0; color: var(--tinta); padding: 6px 8px; background: var(--papel); border: 1px solid var(--tinta-suave); margin-top: 3px; }
+.ficha .editar small { font-size: 14px; color: var(--tinta-suave); }
+.aviso.hecho { border-color: var(--musgo); margin: 0 0 18px; position: sticky; top: 12px; z-index: 5; box-shadow: 4px 5px 0 rgba(42, 33, 25, .14); }
 .ficha .temas { margin: 0; padding-left: 18px; font-size: 16px; }
 .ficha .datos { font-family: var(--f-etiqueta); font-size: 12px; letter-spacing: .06em; color: var(--tinta-suave); }
 .ficha .sello { font-family: var(--f-etiqueta); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; border: 1.5px solid var(--musgo); color: var(--musgo); padding: 2px 8px; align-self: flex-start; }

@@ -12,6 +12,7 @@ Necesita Python 3 y Claude Code (sirve el que trae la aplicación de escritorio 
 
 - **Nueva clase:** llena el formulario y pulsa “Generar la clase”. Claude la escribe, pasa la revisión de estilo y queda en la biblioteca. Mientras genera, Claude solo puede leer, escribir en esta carpeta, buscar en la web y correr la revisión de estilo.
 - **Biblioteca de clases:** un clic en la ficha abre la presentación completa. También: PDF, PDF con notas, revisar estilo y “Pedir cambio” (si el cambio falla, la clase queda como estaba).
+- **Editar datos y eliminar:** en cada ficha, al instante y sin usar Claude. “Editar datos” cambia asignatura, sesión, tiempo y rúbrica: El tiempo reparte los minutos de las explicaciones y la actividad, y la rúbrica cambia, agrega o quita su folio. Las clases eliminadas pasan a `app/registro/eliminadas/`; para recuperar una después de cerrar el aviso “Deshacer”, devuelve su carpeta a `clases/` sin la fecha y el código del comienzo, y corre `scripts/actualizar-biblioteca.ps1`.
 
 La aplicación solo atiende a este PC (127.0.0.1) y se cierra sola tras media hora sin ventanas. Las bitácoras y respaldos quedan en `app/registro/`. Si mueves la carpeta, vuelve a crear el acceso directo.
 

@@ -4,7 +4,7 @@ Este proyecto convierte un pedido corto (“clase de 90 min sobre mitosis para p
 
 Para generar o actualizar una clase usa siempre la skill **clase-nico** (`.claude/skills/clase-nico/SKILL.md`). Ahí está el flujo completo.
 
-El punto de entrada del docente es la aplicación **Libreta de clases** (acceso directo a `app/libreta.pyw`), que muestra `index.html`: Un formulario arma el pedido y la aplicación ejecuta Claude Code con esta skill para generar la clase y registrarla. Debajo está la **biblioteca de clases** para abrirlas, exportarlas o pedir cambios.
+El punto de entrada del docente es la aplicación **Libreta de clases** (acceso directo a `app/libreta.pyw`), que muestra `index.html`: Un formulario arma el pedido y la aplicación ejecuta Claude Code con esta skill para generar la clase y registrarla. Debajo está la **biblioteca de clases** para abrirlas, exportarlas, pedir cambios, editar sus datos (asignatura, sesión, tiempo y rúbrica) o eliminarlas.
 
 ## Datos fijos del docente
 
