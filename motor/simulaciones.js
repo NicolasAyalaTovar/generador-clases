@@ -5,6 +5,9 @@
      data-sim="hardy-weinberg"    deriva génica en varias poblaciones
      data-sim="indice-mitotico"   tabla de conteos del laboratorio, editable en vivo
      data-sim="gametos"           combinaciones de cromosomas en los gametos (2^n) por segregación independiente
+     data-sim="monohibrido"       cruce de un gen: cuadro de Punnett y descendencia al azar frente a lo esperado
+                                  (data-alelo, data-dominante, data-recesivo, data-n, data-nmax,
+                                  data-p1 y data-p2: 0 = RR, 1 = Rr, 2 = rr)
    Todo se dibuja en canvas con la paleta de la libreta; no hay dependencias.
    ============================================================ */
 (function () {
@@ -328,7 +331,90 @@
     redibujos.push(dibujar);
   }
 
-  const TIPOS = { crecimiento, 'hardy-weinberg': hardyWeinberg, 'indice-mitotico': indiceMitotico, gametos };
+  /* ---------- Monohíbrido: un gen, dos alelos (segregación) ---------- */
+  function monohibrido(el) {
+    const d = el.dataset;
+    const ui = estructura(el);
+    const L = lienzo(ui.grafica, +d.ancho || 620, +d.alto || 380);
+    const D = (d.alelo || 'R').toUpperCase(), r = D.toLowerCase();
+    const dom = d.dominante || 'dominantes', rec = d.recesivo || 'recesivos';
+    const nMax = +d.nmax || 1000;
+    const GENOTIPOS = [[D, D], [D, r], [r, r]];
+    const nombre = v => GENOTIPOS[v].join('');
+    const P1 = control(ui.controles, d.etiquetaP1 || 'Progenitor 1', 0, 2, 1, d.p1 || 1, nombre);
+    const P2 = control(ui.controles, d.etiquetaP2 || 'Progenitor 2', 0, 2, 1, d.p2 || 1, nombre);
+    const N = control(ui.controles, d.etiquetaN || 'Descendientes', 4, nMax, 4, d.n || 20);
+    const otra = boton(ui.controles, d.etiquetaBoton || '↻ Nueva siembra');
+    // cada descendiente saca un alelo de cada progenitor; mover N solo agrega o quita descendientes
+    let azar = [];
+    const sortear = () => { azar = Array.from({ length: nMax }, () => [Math.random() < 0.5 ? 0 : 1, Math.random() < 0.5 ? 0 : 1]); };
+    const pct = v => (v * 100).toLocaleString('es-CO', { maximumFractionDigits: 1 }) + ' %';
+
+    function dibujar() {
+      const a = GENOTIPOS[+P1.value], b = GENOTIPOS[+P2.value], n = +N.value;
+      const esDom = (x, y) => x === D || y === D;
+      let nd = 0;
+      for (let i = 0; i < n; i++) if (esDom(a[azar[i][0]], b[azar[i][1]])) nd++;
+      const nr = n - nd;
+      let esperado = 0;
+      a.forEach(x => b.forEach(y => { if (esDom(x, y)) esperado += 0.25; }));
+
+      const { ctx, w, h } = L;
+      ctx.clearRect(0, 0, w, h); ctx.fillStyle = C.papel; ctx.fillRect(0, 0, w, h);
+      // cuadro de Punnett
+      const lado = 96, x0 = 74, y0 = 104;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = MONO; ctx.fillStyle = C.suave;
+      ctx.fillText('GAMETOS DEL PROGENITOR 1', x0 + lado, 28);
+      ctx.save(); ctx.translate(18, y0 + lado); ctx.rotate(-Math.PI / 2); ctx.fillText('PROGENITOR 2', 0, 0); ctx.restore();
+      const letra = (t, x, y) => { ctx.font = '600 30px Fraunces, Georgia, serif'; ctx.fillStyle = t === D ? C.lacre : C.azul; ctx.fillText(t, x, y); };
+      a.forEach((x, i) => letra(x, x0 + lado * (i + 0.5), y0 - 24));
+      b.forEach((y, j) => letra(y, x0 - 24, y0 + lado * (j + 0.5)));
+      b.forEach((y, j) => a.forEach((x, i) => {
+        const cx = x0 + i * lado, cy = y0 + j * lado;
+        ctx.globalAlpha = 0.16; ctx.fillStyle = esDom(x, y) ? C.lacre : C.azul; ctx.fillRect(cx, cy, lado, lado); ctx.globalAlpha = 1;
+        ctx.strokeStyle = C.tinta; ctx.lineWidth = 1.5; ctx.strokeRect(cx, cy, lado, lado);
+        const g = x === D ? [x, y] : [y, x];   // el alelo dominante se escribe primero
+        letra(g[0], cx + lado / 2 - 12, cy + lado / 2); letra(g[1], cx + lado / 2 + 12, cy + lado / 2);
+      }));
+      ctx.font = MANO; ctx.fillStyle = C.ocre;
+      ctx.fillText('cada casilla: 1 de 4', x0 + lado, y0 + 2 * lado + 32);
+
+      // lo que salió frente a lo esperado
+      const bx = 350, by = 50, bh = h - 106, bw = 76, sep = 40;
+      ctx.font = MONO; ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = by + bh - i * bh / 4;
+        ctx.strokeStyle = C.linea; ctx.beginPath(); ctx.moveTo(bx, y); ctx.lineTo(w - 20, y); ctx.stroke();
+        ctx.fillStyle = C.suave; ctx.textAlign = 'right'; ctx.fillText(i * 25 + ' %', bx - 6, y);
+      }
+      ctx.textAlign = 'center';
+      [[dom, nd, esperado, C.lacre], [rec, nr, 1 - esperado, C.azul]].forEach(([et, v, e, color], i) => {
+        const x = bx + 20 + i * (bw + sep), alto = v / n * bh, ye = by + bh - e * bh;
+        ctx.fillStyle = color; ctx.fillRect(x, by + bh - alto, bw, alto);
+        ctx.strokeStyle = C.ocre; ctx.lineWidth = 3; ctx.setLineDash([7, 5]);
+        ctx.beginPath(); ctx.moveTo(x - 14, ye); ctx.lineTo(x + bw + 14, ye); ctx.stroke(); ctx.setLineDash([]);
+        ctx.font = MONO; ctx.fillStyle = C.tinta; ctx.fillText(et.toUpperCase(), x + bw / 2, by + bh + 20);
+      });
+      ctx.strokeStyle = C.tinta; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(bx, by + bh); ctx.lineTo(w - 20, by + bh); ctx.stroke();
+      ctx.font = MANO; ctx.fillStyle = C.ocre; ctx.fillText('línea punteada: Lo esperado', bx + (w - 20 - bx) / 2, 24);
+
+      const color = (c, t) => `<b style="color:${c}">${t}</b>`;
+      const razon = nd && nr ? `Razón: <b>${(nd / nr).toLocaleString('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} a 1</b>` : 'Todos los descendientes se ven iguales';
+      const lejos = Math.abs(nd / n - esperado);
+      ui.lectura.innerHTML =
+        `<p style="margin-bottom:6px">${color(C.lacre, nd.toLocaleString('es-CO'))} ${dom} (${pct(nd / n)})<br>${color(C.azul, nr.toLocaleString('es-CO'))} ${rec} (${pct(nr / n)})</p>` +
+        `<p style="margin-bottom:6px">${razon}</p>` +
+        `<p class="mano">${esperado === 1 || esperado === 0 ? 'Aquí el azar no cambia nada' : lejos > 0.04 ? 'El azar todavía se nota' : 'Muy cerca de lo esperado'}</p>`;
+    }
+    [P1, P2, N].forEach(i => i.addEventListener('input', dibujar));
+    otra.addEventListener('click', () => { sortear(); dibujar(); });
+    sortear(); dibujar();
+    redibujos.push(dibujar);
+  }
+
+  const TIPOS = { crecimiento, 'hardy-weinberg': hardyWeinberg, 'indice-mitotico': indiceMitotico, gametos, monohibrido };
 
   window.LibretaSims = {
     montarTodo(raiz) {

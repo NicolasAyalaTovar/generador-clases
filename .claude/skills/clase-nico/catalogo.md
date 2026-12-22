@@ -262,6 +262,12 @@ Actividad “Quiz”: 5 preguntas si el pedido no dice cuántas, de 2 a 4 min ca
 <!-- gametos posibles por segregación independiente (2^n); con n ≤ 4 dibuja todas las combinaciones;
      la casilla combina con el otro progenitor (cigotos, 2^2n). Ejemplo: clases/2026-12-mitosis-s2, folio 08 -->
 <div data-sim="gametos" data-n="2" data-nmax="23" data-ancho="600" data-alto="380"></div>
+
+<!-- cruce de un gen: cuadro de Punnett y descendencia al azar frente a lo esperado. data-p1 y data-p2: 0 = RR, 1 = Rr, 2 = rr.
+     Ejemplo: clases/2026-12-genetica-mendeliana-s1, folio 11 -->
+<div data-sim="monohibrido" data-alelo="R" data-dominante="lisas" data-recesivo="rugosas" data-p1="1" data-p2="1"
+     data-n="12" data-nmax="1000" data-etiqueta-n="Semillas cosechadas" data-ancho="620" data-alto="380"
+     style="grid-template-columns: 620px 390px;"></div>
 ```
 Las simulaciones de datos del laboratorio (`indice-mitotico`) están en el folio `datos`.
 

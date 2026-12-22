@@ -1,6 +1,25 @@
 /* Generado por scripts/actualizar-biblioteca.ps1. No editar a mano. */
 window.BIBLIOTECA = [
     {
+        "carpeta":  "2026-12-genetica-mendeliana-s1",
+        "titulo":  "Genética mendeliana: Los rasgos que se esconden y vuelven",
+        "curso":  "Biología",
+        "sesion":  "Sesión 1",
+        "macrotema":  "Genética mendeliana",
+        "temas":  [
+                      "Historia de Gregor Mendel",
+                      "Primera Ley de Mendel"
+                  ],
+        "primera":  true,
+        "orden":  1,
+        "duracion":  60,
+        "nivel":  "Primer semestre",
+        "rubrica":  "",
+        "fecha":  "2026-12",
+        "folios":  14,
+        "pendientes":  0
+    },
+    {
         "carpeta":  "2026-12-mitosis-s1",
         "titulo":  "Mitosis: Cómo una célula se vuelve dos sin perder nada",
         "curso":  "Biología celular",

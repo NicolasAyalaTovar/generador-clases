@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Genética mendeliana · Biología</title>
+  <meta name="curso" content="Biología">
+  <meta name="sesion" content="Sesión 1">
+  <meta name="macrotema" content="Genética mendeliana">
+  <meta name="temas" content="Historia de Gregor Mendel; Primera Ley de Mendel">
+  <meta name="primera" content="si">
+  <meta name="orden" content="1">
+  <meta name="duracion" content="60">
+  <meta name="nivel" content="Primer semestre">
+  <meta name="rubrica" content="">
+  <meta name="fecha" content="2026-12">
+  <link rel="stylesheet" href="../../motor/libreta.css">
+  <script src="../../motor/simulaciones.js" defer></script>
+  <script src="../../rubricas/banco.js" defer></script>
+  <script src="../../motor/libreta.js" defer></script>
+</head>
+<body>
+<main class="escenario">
+
+  <!-- 01 · PORTADA · 1 min -->
+  <section class="dia" data-tipo="portada" data-min="1">
+    <h1>Genética mendeliana: Los rasgos que se esconden y vuelven</h1>
+    <aside class="notas">
+      <p>Saludo corto. Hoy empieza el macrotema de genética mendeliana: Quién fue Gregor Mendel y qué dice su primera ley.</p>
+      <p>Preguntar al paso: ¿Quién tiene un rasgo que no tienen sus papás, pero sí una abuela o un abuelo? No explicar todavía.</p>
+    </aside>
+  </section>
+
+  <!-- 02 · JUSTO A TIEMPO · 3 min -->
+  <section class="dia" data-tipo="justo-a-tiempo" data-min="3">
+    <h2>Lo que revisaron antes de clase</h2>
+    <div class="material-previo">
+      Video · Crash Course en Español
+      <b>Por qué tu gato se ve así (Genética simple)</b>
+      https://youtu.be/FB0LXXmoFB8
+    </div>
+    <aside class="notas">
+      <p>Componente justo a tiempo (Novak et al., 1999): Las respuestas a la asignación previa permiten ajustar la clase a lo que el grupo entiende.</p>
+      <p>Antes de la sesión, leer las respuestas y anotar aquí las dos ideas que más se repitieron y la duda más común. Si nadie respondió, preguntar en voz alta: ¿Qué palabra del video no les quedó clara?</p>
+      <p>Dudas esperables: Confundir gen con alelo, y dominante con “más fuerte” o “más común”. Si aparecen, dedicarles tiempo en los folios 8 y 10.</p>
+    </aside>
+  </section>
+
+  <!-- 03 · PREGUNTA ORIENTADORA, 1.ª RONDA · 4 min -->
+  <section class="dia" data-tipo="orientadora" data-min="4">
+    <div class="quiz" data-pregunta="gatita" data-ronda="1">
+      <p class="enunciado">La gata y el gato de tu vecina tienen el pelo corto. En su camada nace una gatita de pelo largo, y es hija de los dos. ¿Cuál es la mejor explicación?</p>
+      <div class="opciones">
+        <button class="opcion" type="button">La sangre de los padres se mezcló y dio un pelo distinto</button>
+        <button class="opcion" type="button">Basta con que uno de los padres le pasara la versión de pelo largo</button>
+        <button class="opcion" type="button">El pelo le creció por la comida o por el clima frío</button>
+        <button class="opcion" type="button">Cada padre llevaba oculta la versión de pelo largo y se la pasó</button>
+        <button class="opcion" type="button">La heredó de una abuela, sin pasar por sus padres</button>
+        <button class="opcion" type="button">El gen cambió en la gatita porque ella lo necesitaba</button>
+      </div>
+    </div>
+    <aside class="notas">
+      <p>2 min para responder en silencio y 2 min para la votación a mano alzada. Hacer clic en cada opción por cada mano (o doble clic en la cifra para escribir el total). No decir cuál es la correcta.</p>
+      <p>Según Norman y Schmidt (1992), el estudiante moviliza lo que ya sabe, aunque sea parcial o desorganizado, antes de recibir información nueva.</p>
+      <p>Si alguien dice que el papá es otro gato: Aclarar que la paternidad está confirmada. Es una buena objeción, pero aquí no es la salida.</p>
+    </aside>
+  </section>
+
+  <!-- 04 · DISCUSIÓN ENTRE PARES · 5 min -->
+  <section class="dia" data-tipo="pares" data-min="5">
+    <div class="columnas" style="grid-template-columns: 1fr 260px; gap: 60px; align-items: center; height: 100%;">
+      <div>
+        <h2>Convence a tu compañero</h2>
+        <p>Busca a alguien que haya elegido una opción distinta a la tuya.</p>
+        <p>Explícale por qué elegiste la tuya y escucha sus razones. Pueden cambiar de opinión.</p>
+      </div>
+      <div class="reloj-arena" data-seg="240"></div>
+    </div>
+    <aside class="notas">
+      <p>Iniciar el reloj de arena con un clic: Se acaba exactamente a los 4 minutos. El minuto restante es para formar las parejas. Caminar entre los grupos y escuchar argumentos, sin dar la respuesta.</p>
+      <p>Pregunta para grupos trabados: ¿Cuántas versiones del gen recibe la gatita, y de quién viene cada una?</p>
+      <p>Schmidt (1995): Al defender y ajustar ideas frente a otros, los estudiantes organizan mejor su pensamiento. Crouch y Mazur (2001): Este es el núcleo de la instrucción por pares.</p>
+    </aside>
+  </section>
+
+  <!-- 05 · PREGUNTA ORIENTADORA, 2.ª RONDA · 3 min -->
+  <section class="dia" data-tipo="orientadora" data-min="3">
+    <div class="quiz" data-pregunta="gatita" data-ronda="2">
+      <p class="enunciado">Otra vez: ¿Por qué dos gatos de pelo corto tuvieron una gatita de pelo largo?</p>
+      <div class="opciones">
+        <button class="opcion" type="button">La sangre de los padres se mezcló y dio un pelo distinto</button>
+        <button class="opcion" type="button">Basta con que uno de los padres le pasara la versión de pelo largo</button>
+        <button class="opcion" type="button">El pelo le creció por la comida o por el clima frío</button>
+        <button class="opcion" type="button">Cada padre llevaba oculta la versión de pelo largo y se la pasó</button>
+        <button class="opcion" type="button">La heredó de una abuela, sin pasar por sus padres</button>
+        <button class="opcion" type="button">El gen cambió en la gatita porque ella lo necesitaba</button>
+      </div>
+    </div>
+    <aside class="notas">
+      <p>Nueva votación. Cada opción muestra abajo cuántos votos tuvo en la primera ronda: Comentar en voz alta hacia dónde se movió el grupo.</p>
+      <p>Todavía no dar la respuesta: Se resuelve en el folio 12. Decir: “Un monje se hizo casi la misma pregunta, pero con arvejas”.</p>
+    </aside>
+  </section>
+
+  <!-- 06 · DATO IMPACTANTE · 3 min -->
+  <section class="dia" data-tipo="dato" data-min="3">
+    <h2>Un monje, un jardín y mucha paciencia</h2>
+    <div class="cifra" style="margin-top: 30px;">Casi 30 000</div>
+    <p class="cifra-unidad">plantas de arveja estudió Mendel para entender la herencia</p>
+    <p class="nota-clave">Mendel encontró las reglas de la herencia porque contó muchos descendientes, no porque viera los genes.</p>
+    <p class="cita">Clark et al. (2018)</p>
+    <aside class="notas">
+      <p>Preguntar antes de mostrar el resto: ¿Por qué necesitaría tantas plantas? Dejar la pregunta sembrada, porque la simulación del folio 11 la responde: Con pocas plantas, el azar esconde el patrón.</p>
+      <p>Cuando Mendel publicó, en 1866, nadie hablaba de genes ni se conocía su relación con los cromosomas. Él hablaba de “factores”.</p>
+    </aside>
+  </section>
+
+  <!-- 07 · EXPLICACIÓN: HISTORIA DE MENDEL · 6 min -->
+  <section class="dia" data-tipo="explicacion" data-min="6">
+    <h2>Gregor Mendel se adelantó 34 años a su época</h2>
+    <div class="esquema">
+      <svg class="diagrama-svg" viewBox="0 0 1100 390" width="1052" aria-label="Línea de tiempo de la vida de Mendel, de 1822 a 1900">
+        <line x1="40" y1="200" x2="1070" y2="200" stroke="#2a2119" stroke-width="2.5"/>
+        <g class="paso" data-paso="1">
+          <line x1="80" y1="200" x2="80" y2="140" stroke="#6b5c49" stroke-width="1.5"/><circle cx="80" cy="200" r="7" fill="#2a2119"/>
+          <text class="lbl" x="80" y="70">1822</text>
+          <text class="anot" x="80" y="98">nace Johann</text><text class="anot" x="80" y="124">Mendel</text>
+        </g>
+        <g class="paso" data-paso="2">
+          <line x1="326" y1="200" x2="326" y2="260" stroke="#6b5c49" stroke-width="1.5"/><circle cx="326" cy="200" r="7" fill="#2a2119"/>
+          <text class="lbl" x="326" y="284">1843</text>
+          <text class="anot" x="326" y="312">entra al monasterio</text><text class="anot" x="326" y="338">y se llama Gregor</text>
+        </g>
+        <g class="paso" data-paso="3">
+          <line x1="436" y1="200" x2="436" y2="140" stroke="#6b5c49" stroke-width="1.5"/><rect x="424" y="193" width="24" height="14" rx="7" fill="#2a2119"/>
+          <text class="lbl" x="436" y="70">1851 A 1853</text>
+          <text class="anot" x="436" y="98">estudia ciencias</text><text class="anot" x="436" y="124">en Viena</text>
+        </g>
+        <g class="paso" data-paso="4">
+          <line x1="528" y1="200" x2="528" y2="260" stroke="#4f6136" stroke-width="1.5"/><rect x="485" y="191" width="86" height="18" rx="9" fill="#4f6136"/>
+          <text class="lbl" x="528" y="284">1856 A 1863</text>
+          <text class="anot" x="528" y="312" style="fill:#4f6136">cruza y cuenta</text><text class="anot" x="528" y="338" style="fill:#4f6136">arvejas</text>
+        </g>
+        <g class="paso" data-paso="5">
+          <line x1="607" y1="200" x2="607" y2="140" stroke="#9b3a26" stroke-width="1.5"/><circle cx="607" cy="200" r="8" fill="#9b3a26"/>
+          <text class="lbl" x="607" y="70">1866</text>
+          <text class="anot" x="607" y="98" style="fill:#9b3a26">publica y pasa</text><text class="anot" x="607" y="124" style="fill:#9b3a26">inadvertido</text>
+        </g>
+        <g class="paso" data-paso="6">
+          <line x1="826" y1="200" x2="826" y2="260" stroke="#6b5c49" stroke-width="1.5"/><circle cx="826" cy="200" r="7" fill="#2a2119"/>
+          <text class="lbl" x="826" y="284">1884</text>
+          <text class="anot" x="826" y="312">muere sin que se</text><text class="anot" x="826" y="338">reconozca su trabajo</text>
+        </g>
+        <g class="paso" data-paso="7">
+          <line x1="1022" y1="200" x2="1022" y2="140" stroke="#9b3a26" stroke-width="1.5"/><circle cx="1022" cy="200" r="8" fill="#9b3a26"/>
+          <text class="lbl" x="1022" y="70">1900</text>
+          <text class="anot" x="1022" y="98" style="fill:#9b3a26">tres botánicos</text><text class="anot" x="1022" y="124" style="fill:#9b3a26">llegan a lo mismo</text>
+          <path d="M622 186 v-14 h385 v14" fill="none" stroke="#9b3a26" stroke-width="2"/>
+          <text class="anot" x="815" y="160" style="fill:#9b3a26; font-size:28px">34 años de silencio</text>
+        </g>
+      </svg>
+    </div>
+    <p class="nota-clave">Mendel publicó en 1866, pero la ciencia solo reconoció su trabajo en 1900, cuando él ya había muerto.</p>
+    <p class="cita">Andrei (2013); Clark et al. (2018)</p>
+    <aside class="notas">
+      <p>Contar la historia avanzando un punto a la vez (menos de un minuto cada uno). Su nombre de nacimiento era Johann; Gregor es el nombre que tomó en el monasterio de Brno, en la actual República Checa.</p>
+      <p>1843: Entró al monasterio por razones económicas; allí pudo seguir estudiando y enseñando. Intentó más de una vez el examen para ser profesor titulado y no lo aprobó.</p>
+      <p>1851 a 1853: En la Universidad de Viena se formó en matemáticas, química y fisiología vegetal. Preguntar: ¿Qué de esa formación le sirvió para las arvejas? Contar y comparar proporciones, algo raro en la biología de su tiempo.</p>
+      <p>Dato para quienes gustan de los insectos: Sus dos primeros artículos trataron sobre insectos que dañaban cultivos.</p>
+      <p>1865: Presentó sus resultados en dos reuniones de la Sociedad de Historia Natural de Brno; se publicaron en 1866. En 1868 lo nombraron abad. 1900: Hugo de Vries, Carl Correns y Erich von Tschermak llegaron a conclusiones similares.</p>
+    </aside>
+  </section>
+
+  <!-- 08 · EXPLICACIÓN: EL EXPERIMENTO · 7 min -->
+  <section class="dia" data-tipo="explicacion" data-min="7">
+    <h2>El rasgo que desapareció volvió en los nietos</h2>
+    <div class="esquema">
+      <svg class="diagrama-svg" viewBox="0 0 1050 400" width="1050" aria-label="Cruce de arvejas lisas y rugosas: Generaciones P, F1 y F2">
+        <defs>
+          <g id="sLisa"><circle r="28" fill="#9b3a26" fill-opacity=".2" stroke="#9b3a26" stroke-width="2.5"/><path d="M-14 -10 q6 -9 15 -8" fill="none" stroke="#9b3a26" stroke-width="2" stroke-linecap="round"/></g>
+          <g id="sRugosa"><path d="M0 -28 Q8 -20 16 -24 Q20 -14 28 -8 Q20 0 27 10 Q16 14 15 25 Q4 20 -6 28 Q-10 18 -22 18 Q-20 6 -29 0 Q-20 -8 -22 -20 Q-10 -18 0 -28 Z" fill="#2f4b63" fill-opacity=".2" stroke="#2f4b63" stroke-width="2.5" stroke-linejoin="round"/><path d="M-10 -8 q6 5 2 12 M6 -10 q-4 8 4 14 M-4 12 q6 -4 10 2" fill="none" stroke="#2f4b63" stroke-width="2" stroke-linecap="round"/></g>
+        </defs>
+        <g class="paso" data-paso="1">
+          <text class="lbl" x="90" y="55">PADRES (P)</text>
+          <use href="#sLisa" x="430" y="50"/><text class="flecha" x="520" y="62">×</text><use href="#sRugosa" x="610" y="50"/>
+          <text class="anot" x="860" y="46">lisa pura por rugosa pura</text>
+        </g>
+        <g class="paso" data-paso="2">
+          <path d="M520 90 V134 M512 125 L520 135 L528 125" fill="none" stroke="#6b5c49" stroke-width="2"/>
+          <text class="lbl" x="90" y="185">HIJOS (F1)</text>
+          <use href="#sLisa" x="400" y="180"/><use href="#sLisa" x="480" y="180"/><use href="#sLisa" x="560" y="180"/><use href="#sLisa" x="640" y="180"/>
+          <text class="anot" x="860" y="174" style="fill:#9b3a26">todas lisas:</text>
+          <text class="anot" x="860" y="200" style="fill:#9b3a26">¿Dónde quedó la rugosa?</text>
+        </g>
+        <g class="paso" data-paso="3">
+          <path d="M520 220 V264 M512 255 L520 265 L528 255" fill="none" stroke="#6b5c49" stroke-width="2"/>
+          <text class="anot" x="622" y="250">se autofecundan</text>
+          <text class="lbl" x="90" y="315">NIETOS (F2)</text>
+          <use href="#sLisa" x="400" y="310"/><use href="#sLisa" x="480" y="310"/><use href="#sLisa" x="560" y="310"/><use href="#sRugosa" x="640" y="310"/>
+        </g>
+        <g class="paso" data-paso="4">
+          <text class="lbl" x="480" y="368" style="fill:#9b3a26">5474 LISAS</text>
+          <text class="lbl" x="660" y="368" style="fill:#2f4b63">1850 RUGOSAS</text>
+          <text class="anot" x="880" y="318" style="font-size:34px">casi 3 a 1</text>
+        </g>
+      </svg>
+    </div>
+    <p class="nota-clave">El rasgo dominante oculta al recesivo en la F1; el recesivo no se pierde y reaparece en la F2.</p>
+    <p class="cita">Clark et al. (2018)</p>
+    <aside class="notas">
+      <p>Antes del paso 2, pedir predicciones: Si cruzamos lisa con rugosa, ¿cómo serán las hijas? Muchos dirán “medio rugosas”. Esa es la herencia por mezcla, y la F1 la descarta para este rasgo.</p>
+      <p>Antes del paso 3: ¿La versión rugosa se destruyó o está escondida? ¿Cómo lo averiguarían? Dejando que la F1 se autofecunde. Si reaparece, estaba escondida.</p>
+      <p>Paso 4: 5474 / 1850 = 2,96. “Pura” quiere decir que al autofecundarse siempre da descendientes iguales a ella.</p>
+      <p>Aclarar los términos: Gen es la instrucción para un rasgo; alelo es cada versión de esa instrucción (R, lisa; r, rugosa). Error frecuente: Creer que dominante significa mejor, más fuerte o más común. Solo significa que se nota cuando los dos alelos están juntos.</p>
+    </aside>
+  </section>
+
+  <!-- 09 · EXPLICACIÓN: SIETE CARACTERES · 4 min -->
+  <section class="dia" data-tipo="explicacion" data-min="4">
+    <h2>Siete rasgos distintos, la misma proporción</h2>
+    <div class="esquema">
+      <svg class="diagrama-svg" viewBox="0 0 1050 400" width="1050" aria-label="Proporción de plantas con rasgo dominante y recesivo en la F2 de siete caracteres">
+        <text class="lbl" x="520" y="20" style="fill:#9b3a26">DOMINANTE</text><text class="lbl" x="800" y="20" style="fill:#2f4b63">RECESIVO</text><text class="lbl" x="960" y="20">RAZÓN</text>
+        <g font-family="Source Serif 4, Georgia, serif" font-size="20" fill="#2a2119" text-anchor="end">
+          <text x="280" y="60">Forma de la semilla</text><text x="280" y="106">Color de la semilla</text><text x="280" y="152">Color de la flor</text><text x="280" y="198">Posición de la flor</text><text x="280" y="244">Forma de la vaina</text><text x="280" y="290">Color de la vaina</text><text x="280" y="336">Altura de la planta</text>
+        </g>
+        <g fill="#9b3a26"><rect x="300" y="38" width="418.5" height="32"/><rect x="300" y="84" width="420.3" height="32"/><rect x="300" y="130" width="425" height="32"/><rect x="300" y="176" width="424.9" height="32"/><rect x="300" y="222" width="418.2" height="32"/><rect x="300" y="268" width="413.2" height="32"/><rect x="300" y="314" width="414.2" height="32"/></g>
+        <g fill="#2f4b63"><rect x="718.5" y="38" width="141.5" height="32"/><rect x="720.3" y="84" width="139.7" height="32"/><rect x="725" y="130" width="135" height="32"/><rect x="724.9" y="176" width="135.1" height="32"/><rect x="718.2" y="222" width="141.8" height="32"/><rect x="713.2" y="268" width="146.8" height="32"/><rect x="714.2" y="314" width="145.8" height="32"/></g>
+        <g font-family="IBM Plex Mono, Consolas, monospace" font-size="15" fill="#fbf7ec">
+          <text x="314" y="59">lisa · 5474</text><text x="314" y="105">amarilla · 6022</text><text x="314" y="151">violeta · 705</text><text x="314" y="197">axial · 651</text><text x="314" y="243">inflada · 882</text><text x="314" y="289">verde · 428</text><text x="314" y="335">alta · 787</text>
+          <g text-anchor="end"><text x="850" y="59">1850</text><text x="850" y="105">2001</text><text x="850" y="151">224</text><text x="850" y="197">207</text><text x="850" y="243">299</text><text x="850" y="289">152</text><text x="850" y="335">277</text></g>
+        </g>
+        <g class="paso" data-paso="1" font-family="IBM Plex Mono, Consolas, monospace" font-size="18" font-weight="600" fill="#2a2119" text-anchor="middle">
+          <text x="960" y="60">2,96 a 1</text><text x="960" y="106">3,01 a 1</text><text x="960" y="152">3,15 a 1</text><text x="960" y="198">3,14 a 1</text><text x="960" y="244">2,95 a 1</text><text x="960" y="290">2,82 a 1</text><text x="960" y="336">2,84 a 1</text>
+        </g>
+        <g class="paso" data-paso="2">
+          <line x1="720" y1="30" x2="720" y2="358" stroke="#f2ead8" stroke-width="6"/><line x1="720" y1="30" x2="720" y2="358" stroke="#b07d23" stroke-width="3" stroke-dasharray="7 5"/>
+          <text class="anot" x="720" y="384" style="font-size:28px">exactamente 3 a 1</text>
+        </g>
+      </svg>
+    </div>
+    <p class="nota-clave">En la F2, tres de cada cuatro plantas muestran el rasgo dominante y una de cada cuatro, el recesivo.</p>
+    <p class="cita">Clark et al. (2018)</p>
+    <aside class="notas">
+      <p>Dar 30 segundos para mirar las barras en silencio y preguntar: ¿Qué se repite? Después mostrar las razones (paso 1) y la línea de 3 a 1 (paso 2).</p>
+      <p>Las barras están en proporción (100 % de cada F2), no en número de plantas. En total son 19 959 plantas de la F2.</p>
+      <p>Preguntar: ¿Por qué ninguna da exactamente 3? Porque hay azar en qué gametos se encuentran. Las que más se acercan son las dos de semilla, que tienen miles de datos; las demás tienen cientos.</p>
+    </aside>
+  </section>
+
+  <!-- 10 · EXPLICACIÓN: PRIMERA LEY · 8 min -->
+  <section class="dia" data-tipo="explicacion" data-min="8">
+    <h2>Primera ley: Los dos alelos se separan</h2>
+    <div class="esquema">
+      <svg class="diagrama-svg" viewBox="0 0 1050 400" width="1050" aria-label="Segregación de los alelos R y r en los gametos y cuadro de Punnett">
+        <defs>
+          <g id="kR"><rect x="-8" y="-36" width="16" height="72" rx="8" fill="#9b3a26"/><rect x="-8" y="-20" width="16" height="16" fill="#fbf7ec"/><text y="-7" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-weight="700" font-size="15" fill="#9b3a26">R</text></g>
+          <g id="kr2"><rect x="-8" y="-36" width="16" height="72" rx="8" fill="#2f4b63"/><rect x="-8" y="-20" width="16" height="16" fill="#fbf7ec"/><text y="-8" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-weight="700" font-size="15" fill="#2f4b63">r</text></g>
+          <g id="pLisa"><circle r="17" fill="#9b3a26" fill-opacity=".2" stroke="#9b3a26" stroke-width="2"/></g>
+        </defs>
+        <g class="paso" data-paso="1">
+          <circle class="membrana" cx="110" cy="195" r="80"/>
+          <use href="#kR" x="85" y="195"/><use href="#kr2" x="135" y="195"/>
+          <text class="lbl" x="110" y="306">PLANTA F1 (Rr)</text>
+          <text class="anot" x="110" y="336">un alelo de cada padre</text>
+        </g>
+        <g class="paso" data-paso="2">
+          <path d="M202 165 L282 112 M270 111 L283 111 L278 123 M202 225 L282 278 M270 279 L283 279 L278 267" fill="none" stroke="#6b5c49" stroke-width="2"/>
+          <circle class="membrana" cx="345" cy="90" r="52"/><use href="#kR" x="345" y="90"/>
+          <circle class="membrana" cx="345" cy="300" r="52"/><use href="#kr2" x="345" y="300"/>
+          <text class="anot" x="440" y="98" style="fill:#9b3a26">mitad</text><text class="anot" x="440" y="308" style="fill:#2f4b63">mitad</text>
+          <text class="lbl" x="345" y="200">GAMETOS</text>
+        </g>
+        <g class="paso" data-paso="3">
+          <text class="lbl" x="800" y="24">GAMETOS DE UNA F1</text>
+          <text class="lbl" x="560" y="215" transform="rotate(-90 560 215)">GAMETOS DE OTRA F1</text>
+          <g fill="none" stroke="#2a2119" stroke-width="2"><rect x="640" y="75" width="320" height="280"/><path d="M800 75 V355 M640 215 H960"/></g>
+          <g font-family="Fraunces, Georgia, serif" font-weight="600" font-size="34" text-anchor="middle">
+            <text x="720" y="62" fill="#9b3a26">R</text><text x="880" y="62" fill="#2f4b63">r</text>
+            <text x="608" y="156" fill="#9b3a26">R</text><text x="608" y="296" fill="#2f4b63">r</text>
+          </g>
+        </g>
+        <g class="paso" data-paso="4">
+          <g fill="#9b3a26" fill-opacity=".13"><rect x="641" y="76" width="158" height="138"/><rect x="801" y="76" width="158" height="138"/><rect x="641" y="216" width="158" height="138"/></g>
+          <rect x="801" y="216" width="158" height="138" fill="#2f4b63" fill-opacity=".13"/>
+          <use href="#pLisa" x="720" y="112"/><use href="#pLisa" x="880" y="112"/><use href="#pLisa" x="720" y="252"/>
+          <g transform="translate(880 252) scale(.62)"><path d="M0 -28 Q8 -20 16 -24 Q20 -14 28 -8 Q20 0 27 10 Q16 14 15 25 Q4 20 -6 28 Q-10 18 -22 18 Q-20 6 -29 0 Q-20 -8 -22 -20 Q-10 -18 0 -28 Z" fill="#2f4b63" fill-opacity=".2" stroke="#2f4b63" stroke-width="3" stroke-linejoin="round"/></g>
+          <g font-family="Fraunces, Georgia, serif" font-weight="600" font-size="34" text-anchor="middle" fill="#2a2119">
+            <text x="720" y="168">RR</text><text x="880" y="168">Rr</text><text x="720" y="308">Rr</text><text x="880" y="308">rr</text>
+          </g>
+          <g font-family="IBM Plex Mono, Consolas, monospace" font-size="14" text-anchor="middle" fill="#6b5c49">
+            <text x="720" y="196">lisa</text><text x="880" y="196">lisa</text><text x="720" y="336">lisa</text><text x="880" y="336">rugosa</text>
+          </g>
+          <text class="anot" x="800" y="388" style="font-size:28px">3 lisas por 1 rugosa</text>
+        </g>
+      </svg>
+    </div>
+    <p class="nota-clave">Al formar gametos, los dos alelos de un gen se separan y cada gameto lleva solo uno (ley de la segregación).</p>
+    <p class="cita">Clark et al. (2018)</p>
+    <aside class="notas">
+      <p>Es el folio central. Paso 1: La planta F1 tiene dos alelos, uno de cada padre. Paso 2: Al formar gametos se separan, y la mitad lleva R y la otra mitad lleva r. La base física es la separación de los cromosomas homólogos en la meiosis I.</p>
+      <p>Paso 3: Antes de llenar el cuadro, pedir a cada estudiante que lo complete en el cuaderno (1 min). Paso 4: Comparar.</p>
+      <p>Vocabulario: Genotipo es la combinación de alelos (RR, Rr, rr); fenotipo es lo que se ve (lisa o rugosa). Homocigoto: Dos alelos iguales. Heterocigoto: Dos alelos distintos. Genotipos 1 : 2 : 1; fenotipos 3 : 1.</p>
+      <p>Ojo con los nombres: Algunos textos en español llaman primera ley a la uniformidad de la F1 y segunda a la segregación. Aquí la primera ley es la segregación, como en el libro citado; la uniformidad de la F1 es la observación del folio 8. Vale la pena decirlo, porque lo van a encontrar en internet.</p>
+      <p>Error frecuente: Creer que el gameto lleva los dos alelos, o que “3 a 1” obliga a que de cada cuatro hijos uno sea recesivo. Es una probabilidad para cada hijo.</p>
+    </aside>
+  </section>
+
+  <!-- 11 · EXPLICACIÓN: SIMULACIÓN · 8 min -->
+  <section class="dia" data-tipo="explicacion" data-min="8">
+    <h2>¿Por qué Mendel necesitó tantas plantas?</h2>
+    <div class="esquema">
+      <div data-sim="monohibrido" data-alelo="R" data-dominante="lisas" data-recesivo="rugosas"
+           data-p1="1" data-p2="1" data-n="12" data-nmax="1000" data-etiqueta-n="Semillas cosechadas"
+           data-ancho="620" data-alto="380" style="grid-template-columns: 620px 390px;"></div>
+    </div>
+    <p class="nota-clave">El 3 a 1 es una probabilidad: Con pocos descendientes el azar lo esconde; con muchos, aparece.</p>
+    <p class="cita">Clark et al. (2018)</p>
+    <aside class="notas">
+      <p>Empezar con 12 semillas y oprimir “Nueva siembra” cuatro o cinco veces: El grupo ve cómo cambian las barras. Después subir a 1000 y repetir: Las barras casi no se mueven de la línea punteada.</p>
+      <p>Cambiar los progenitores y pedir una predicción antes de cada cambio. RR × rr: Todas lisas (la F1 de Mendel). Rr × rr: Mitad y mitad. rr × rr: Todas rugosas.</p>
+      <p>Reto (2 min en parejas): ¿Con qué cruces pueden salir semillas rugosas de dos plantas lisas? Solo con Rr × Rr. Conectar en voz baja con la gatita y dejar que el grupo lo descubra.</p>
+      <p>La simulación usa números al azar: Los conteos no son los de Mendel, y cambian en cada siembra.</p>
+    </aside>
+  </section>
+
+  <!-- 12 · RESPUESTA EXPLÍCITA · 5 min -->
+  <section class="dia" data-tipo="respuesta" data-min="5">
+    <h2>La gatita: Respuesta correcta y por qué las demás no</h2>
+    <ol class="respuestas">
+      <li class="incorrecta"><span class="l">A</span><span>La sangre de los padres se mezcló y dio un pelo distinto<span class="por-que">Los alelos no se mezclan: Se separan y pasan enteros a los hijos.</span></span></li>
+      <li class="incorrecta"><span class="l">B</span><span>Basta con que uno de los padres le pasara la versión de pelo largo<span class="por-que">El pelo largo es recesivo: Con un solo alelo (Ll) el pelo es corto.</span></span></li>
+      <li class="incorrecta"><span class="l">C</span><span>El pelo le creció por la comida o por el clima frío<span class="por-que">El ambiente puede cambiar el pelaje, pero esta diferencia depende de un gen.</span></span></li>
+      <li class="correcta"><span class="l">D</span><span>Cada padre llevaba oculta la versión de pelo largo y se la pasó<span class="por-que">Los dos son Ll. Cada gatito tiene 1 posibilidad en 4 de ser ll, de pelo largo.</span></span></li>
+      <li class="incorrecta"><span class="l">E</span><span>La heredó de una abuela, sin pasar por sus padres<span class="por-que">El alelo pudo venir de una abuela, pero siempre pasa por los padres, aunque no se note.</span></span></li>
+      <li class="incorrecta"><span class="l">F</span><span>El gen cambió en la gatita porque ella lo necesitaba<span class="por-que">Las mutaciones ocurren al azar, no por necesidad.</span></span></li>
+    </ol>
+    <p class="cita">Clark et al. (2018); Kehler et al. (2007)</p>
+    <aside class="notas">
+      <p>Ir opción por opción y pedir a alguien que la eligió que diga qué pensaba. Comparar con los resultados de las dos rondas.</p>
+      <p>Dibujar en el tablero el cuadro Ll × Ll. Es el mismo de las arvejas: Tres de cada cuatro de pelo corto y uno de cada cuatro de pelo largo.</p>
+      <p>Respaldo: Kehler et al. (2007) encontraron que el pelo largo en gatos se hereda de forma autosómica recesiva y depende sobre todo del gen <em>FGF5</em>. Hallaron cuatro mutaciones distintas de ese gen; por eso un gato de pelo largo puede llevar dos mutaciones diferentes. Para la clase basta con L y l.</p>
+      <p>Pregunta de control: Si los mismos gatos tienen otra camada de cuatro, ¿habrá exactamente un gatito de pelo largo? No necesariamente: Es 1 de 4 para cada gatito, no por camada.</p>
+    </aside>
+  </section>
+
+  <!-- 13 · PREGUNTA ABIERTA · 3 min -->
+  <section class="dia" data-tipo="pregunta-abierta" data-min="3">
+    <p class="pregunta-grande">Si una gata hereda a la vez el largo del pelo y el color, ¿esos dos rasgos viajan juntos o cada uno por su lado?</p>
+    <aside class="notas">
+      <p>No responder. Pedir que escriban su predicción en una frase y la traigan a la próxima sesión, que puede seguir con la segunda ley de Mendel (cruces de dos caracteres).</p>
+      <p>Si alguien dice “siempre juntos”, preguntar: ¿Entonces por qué hay gatos negros de pelo corto y también gatos negros de pelo largo?</p>
+    </aside>
+  </section>
+
+  <!-- 14 · REFERENCIAS · 0 min -->
+  <section class="dia" data-tipo="referencias" data-min="0">
+    <h2>Referencias</h2>
+    <ul class="referencias">
+      <li>Andrei, A. (27 de julio de 2013). Johann Gregor Mendel (1822-1884). En <em>Embryo Project Encyclopedia</em>. Arizona State University. https://hdl.handle.net/10776/5984</li>
+      <li>Clark, M. A., Douglas, M. y Choi, J. (2018). <em>Biology 2e</em>. OpenStax. https://openstax.org/details/books/biology-2e</li>
+      <li>Kehler, J. S., David, V. A., Schäffer, A. A., Bajema, K., Eizirik, E., Ryugo, D. K., Hannah, S. S., O’Brien, S. J. y Menotti-Raymond, M. (2007). Four independent mutations in the feline fibroblast growth factor 5 gene determine the long-haired phenotype in domestic cats. <em>Journal of Heredity, 98</em>(6), 555–566. https://doi.org/10.1093/jhered/esm072</li>
+    </ul>
+    <aside class="notas"><p>Estado de verificación en citas.md. Las referencias pedagógicas del diseño de la sesión están en las notas y en citas.md.</p></aside>
+  </section>
+
+</main>
+</body>
+</html>
