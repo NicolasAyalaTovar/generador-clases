@@ -3,56 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Banco de rúbricas · Libreta de clases</title>
+  <title>Biblioteca de rúbricas · Libreta de clases</title>
+  <link rel="icon" href="../app/libreta.ico">
   <link rel="stylesheet" href="../motor/pagina.css">
   <script src="banco.js"></script>
+  <script src="../clases/biblioteca.js"></script>
 </head>
 <body>
 <main class="hoja">
   <header class="rotulo"><span>Libreta de clases · Nico</span>
-    <nav class="no-imprimir"><a href="../index.html">Inicio</a><a href="index.html" class="aqui">Banco de rúbricas</a></nav></header>
+    <nav class="no-imprimir"><a href="../index.html">Inicio</a><a href="../index.html#biblioteca">Clases</a><a href="index.html" class="aqui">Rúbricas</a></nav></header>
 
-  <h1>Banco de rúbricas</h1>
-  <p class="bajada">Evaluación por competencias: científica, comunicativa, colaborativa y metacognitiva. Cada instrumento dice quién evalúa, cuándo y con qué escala. Para imprimir una sola, ábrela con su enlace y usa Ctrl+P.</p>
-  <nav class="indice-rubricas no-imprimir" id="indice" style="margin-top: 24px;"></nav>
-  <div id="rubricas"></div>
+  <h1 id="titulo">Biblioteca de rúbricas</h1>
+  <p class="bajada no-imprimir" id="bajada">Evaluación por competencias: Científica, comunicativa, colaborativa y metacognitiva. Lo que edites aquí cambia también en las clases que usan la rúbrica.</p>
+  <div class="aviso hecho oculto no-imprimir" id="hecho" role="status" style="margin-top: 18px;"><p id="hecho-texto"></p><button class="boton claro" type="button" id="deshacer">Deshacer</button></div>
+  <div id="zona"></div>
+
+  <datalist id="competencias"><option>Científica</option><option>Comunicativa</option><option>Colaborativa</option><option>Metacognitiva</option></datalist>
+  <datalist id="competencias-en"><option>Scientific</option><option>Communicative</option><option>Collaborative</option><option>Metacognitive</option></datalist>
 </main>
-<script>
-(function () {
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const solo = new URLSearchParams(location.search).get('r');
-  const lista = window.RUBRICAS.filter(r => !solo || r.id === solo);
-  document.getElementById('indice').innerHTML = window.RUBRICAS.map(r => `<a href="?r=${r.id}">${esc(r.nombre)}</a>`).join('') + (solo ? '<a href="index.html">Ver todas</a>' : '');
-
-  function tabla(r) {
-    if (r.criterios) {
-      return '<table class="tabla-rubrica"><thead><tr><th>Criterio</th>' + r.escala.map(e => `<th>${esc(e)}</th>`).join('') + '</tr></thead><tbody>' +
-        r.criterios.map(c => `<tr><td class="crit">${esc(c.nombre)}<small>${esc(c.competencia)}</small></td>` + c.niveles.map(n => `<td>${esc(n)}</td>`).join('') + '</tr>').join('') +
-        `</tbody><tfoot><tr><td colspan="${r.escala.length + 1}">Puntaje: ______ / ${r.criterios.length * 4}</td></tr></tfoot></table>`;
-    }
-    return '<table class="tabla-rubrica"><thead><tr><th>Ítem</th>' + r.escala.map(e => `<th>${esc(e)}</th>`).join('') + '</tr></thead><tbody>' +
-      r.items.map(i => `<tr><td>${esc(i)}</td>` + r.escala.map(() => '<td class="casilla"></td>').join('') + '</tr>').join('') + '</tbody></table>';
-  }
-
-  document.getElementById('rubricas').innerHTML = lista.map(r => `
-    <section class="rubrica" id="${r.id}">
-      <div class="cabeza"><h2>${esc(r.nombre)}</h2><span class="mono">id: ${r.id}</span></div>
-      <dl class="ficha-tecnica">
-        <dt>Instrumento</dt><dd>${esc(r.instrumento)}</dd>
-        <dt>Quién evalúa</dt><dd>${esc(r.agente.join(', '))}</dd>
-        <dt>Momento</dt><dd>${esc(r.momento)}</dd>
-        <dt>Competencias</dt><dd>${esc(r.competencias.join(', '))}</dd>
-        <dt>Cuándo usarla</dt><dd>${esc(r.uso)}</dd>
-        <dt>Origen</dt><dd>${esc(r.origen)}</dd>
-      </dl>
-      ${tabla(r)}
-      ${r.reflexion ? '<ul class="reflexion">' + r.reflexion.map(q => `<li>${esc(q)}</li>`).join('') + '</ul>' : ''}
-      <div class="fuentes-rub"><span class="mono">Fundamento</span><ul>${r.fuentes.map(k => {
-        const f = window.RUBRICAS_FUENTES[k];
-        return `<li>${f.apa}${f.verificada ? '' : ' <span class="pv">por verificar</span>'}</li>`;
-      }).join('')}</ul></div>
-    </section>`).join('');
-})();
-</script>
+<script src="rubricas.js"></script>
 </body>
 </html>

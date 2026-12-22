@@ -42,6 +42,7 @@ Get-ChildItem $dirClases -Directory | Where-Object { $_.Name -notlike '_*' } | S
     duracion   = $dur
     nivel      = Leer-Meta $html 'nivel'
     rubrica    = Leer-Meta $html 'rubrica'
+    idioma     = $(if ($html -match '<html[^>]*\blang="en') { 'en' } else { 'es' })
     fecha      = Leer-Meta $html 'fecha'
     folios     = ([regex]::Matches($html, '<section class="dia"')).Count
     pendientes = ([regex]::Matches($html, 'class="[^"]*\b(por-verificar|foto-vacia)\b')).Count

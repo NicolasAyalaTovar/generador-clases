@@ -18,13 +18,18 @@
   const MONO = '13px "IBM Plex Mono", Consolas, monospace';
   const MANO = '24px Caveat, "Segoe Print", cursive';
   const redibujos = [];
+  /* idioma y decimales según <html lang> */
+  const EN = /^en/i.test(document.documentElement.lang);
+  const LOC = EN ? 'en-US' : 'es-CO';
+  const t = (es, en) => EN ? en : es;
+  const dec = (v, n) => v.toLocaleString(LOC, { minimumFractionDigits: n, maximumFractionDigits: n });
 
   const fmt = v => {
     if (!isFinite(v)) return '∞';
-    if (Math.abs(v) >= 1e9) return (v / 1e9).toLocaleString('es-CO', { maximumFractionDigits: 1 }) + ' mil M';
-    if (Math.abs(v) >= 1e6) return (v / 1e6).toLocaleString('es-CO', { maximumFractionDigits: 1 }) + ' M';
-    if (Math.abs(v) >= 100) return Math.round(v).toLocaleString('es-CO');
-    return (Math.round(v * 100) / 100).toLocaleString('es-CO');
+    if (Math.abs(v) >= 1e9) return (v / 1e9).toLocaleString(LOC, { maximumFractionDigits: 1 }) + t(' mil M', ' B');
+    if (Math.abs(v) >= 1e6) return (v / 1e6).toLocaleString(LOC, { maximumFractionDigits: 1 }) + ' M';
+    if (Math.abs(v) >= 100) return Math.round(v).toLocaleString(LOC);
+    return (Math.round(v * 100) / 100).toLocaleString(LOC);
   };
   const techo = v => {
     if (v <= 0) return 1;
@@ -118,14 +123,14 @@
     const d = el.dataset;
     const ui = estructura(el);
     const L = lienzo(ui.grafica, +d.ancho || 720, +d.alto || 400);
-    const r = control(ui.controles, 'Tasa de crecimiento r', 0.05, 1, 0.05, d.r || 0.5, v => v.toFixed(2));
-    const K = control(ui.controles, d.etiquetaK || 'Capacidad de carga K', 100, 2000, 50, d.k || 1000);
-    const N0 = control(ui.controles, 'Inicial N₀', 1, 100, 1, d.n0 || 10);
-    const libre = casilla(ui.controles, d.mostrarLibre || 'Mostrar crecimiento sin freno', d.libre !== 'no');
-    const anim = boton(ui.controles, '▶ Animar');
+    const r = control(ui.controles, t('Tasa de crecimiento r', 'Growth rate r'), 0.05, 1, 0.05, d.r || 0.5, v => dec(v, 2));
+    const K = control(ui.controles, d.etiquetaK || t('Capacidad de carga K', 'Carrying capacity K'), 100, 2000, 50, d.k || 1000);
+    const N0 = control(ui.controles, t('Inicial N₀', 'Initial N₀'), 1, 100, 1, d.n0 || 10);
+    const libre = casilla(ui.controles, d.mostrarLibre || t('Mostrar crecimiento sin freno', 'Show unlimited growth'), d.libre !== 'no');
+    const anim = boton(ui.controles, t('▶ Animar', '▶ Animate'));
     const T = +d.t || 30;
-    const etiReg = d.etiquetaRegulado || 'con regulación (logístico)';
-    const etiLib = d.etiquetaLibre || 'sin freno (exponencial)';
+    const etiReg = d.etiquetaRegulado || t('con regulación (logístico)', 'regulated (logistic)');
+    const etiLib = d.etiquetaLibre || t('sin freno (exponencial)', 'unlimited (exponential)');
     let hasta = T, timer = null;
 
     function dibujar() {
@@ -138,18 +143,18 @@
         reg.push([t, a]); lib.push([t, b]);
       }
       const ymax = techo(kk * 1.5);
-      ejes(L, T, ymax, d.ejeX || 'generaciones', d.unidad || 'individuos');
+      ejes(L, T, ymax, d.ejeX || t('generaciones', 'generations'), d.unidad || t('individuos', 'individuals'));
       serie(L, T, ymax, [[0, kk], [T, kk]], C.ocre, 1.5, [6, 6]);
       L.ctx.font = MANO; L.ctx.fillStyle = C.ocre; L.ctx.textAlign = 'right'; L.ctx.textBaseline = 'bottom';
-      L.ctx.fillText(d.etiquetaK || 'K, capacidad de carga', L.a.x + L.a.w - 6, L.a.y + L.a.h - kk / ymax * L.a.h - 4);
+      L.ctx.fillText(d.etiquetaK || t('K, capacidad de carga', 'K, carrying capacity'), L.a.x + L.a.w - 6, L.a.y + L.a.h - kk / ymax * L.a.h - 4);
       if (libre.checked) serie(L, T, ymax, lib.slice(0, hasta + 1), C.lacre, 3, [2, 7]);
       serie(L, T, ymax, reg.slice(0, hasta + 1), C.musgo, 3.5);
       leyenda(L, libre.checked ? [[etiReg, C.musgo], [etiLib, C.lacre, [2, 7]]] : [[etiReg, C.musgo]]);
       const fa = reg[T][1], fb = lib[T][1];
       ui.lectura.innerHTML =
-        `<p>Tras <b>${T}</b> ${d.ejeX || 'generaciones'}:</p>` +
-        `<p><span style="color:${C.musgo}">■</span> regulado ≈ <b>${fmt(fa)}</b><br>` +
-        (libre.checked ? `<span style="color:${C.lacre}">■</span> sin freno ≈ <b>${fmt(fb)}</b> <span class="mano lacre">(${fmt(fb / fa)} veces más)</span></p>` : '</p>');
+        `<p>${t('Tras', 'After')} <b>${T}</b> ${d.ejeX || t('generaciones', 'generations')}:</p>` +
+        `<p><span style="color:${C.musgo}">■</span> ${t('regulado', 'regulated')} ≈ <b>${fmt(fa)}</b><br>` +
+        (libre.checked ? `<span style="color:${C.lacre}">■</span> ${t('sin freno', 'unlimited')} ≈ <b>${fmt(fb)}</b> <span class="mano lacre">(${fmt(fb / fa)} ${t('veces más', 'times more')})</span></p>` : '</p>');
     }
     [r, K, N0].forEach(i => i.addEventListener('input', () => { hasta = T; dibujar(); }));
     libre.addEventListener('change', dibujar);
@@ -166,15 +171,15 @@
     const d = el.dataset;
     const ui = estructura(el);
     const L = lienzo(ui.grafica, +d.ancho || 720, +d.alto || 400);
-    const p0 = control(ui.controles, 'Frecuencia inicial p (alelo A)', 0.05, 0.95, 0.05, d.p || 0.5, v => v.toFixed(2));
-    const N = control(ui.controles, 'Individuos por población N', 5, 500, 5, d.n || 50);
-    const G = control(ui.controles, 'Generaciones', 10, 200, 10, d.gen || 100);
-    const P = control(ui.controles, 'Poblaciones', 1, 10, 1, d.poblaciones || 6);
-    const otra = boton(ui.controles, '↻ Nueva corrida');
+    const p0 = control(ui.controles, t('Frecuencia inicial p (alelo A)', 'Initial frequency p (allele A)'), 0.05, 0.95, 0.05, d.p || 0.5, v => dec(v, 2));
+    const N = control(ui.controles, t('Individuos por población N', 'Individuals per population N'), 5, 500, 5, d.n || 50);
+    const G = control(ui.controles, t('Generaciones', 'Generations'), 10, 200, 10, d.gen || 100);
+    const P = control(ui.controles, t('Poblaciones', 'Populations'), 1, 10, 1, d.poblaciones || 6);
+    const otra = boton(ui.controles, t('↻ Nueva corrida', '↻ New run'));
 
     function correr() {
       const p = +p0.value, n = +N.value, g = +G.value, k = +P.value;
-      ejes(L, g, 1, 'generaciones', 'frecuencia de A (p)');
+      ejes(L, g, 1, t('generaciones', 'generations'), t('frecuencia de A (p)', 'frequency of A (p)'));
       serie(L, g, 1, [[0, p], [g, p]], C.ocre, 1.5, [6, 6]);
       let fijadas = 0, perdidas = 0;
       for (let j = 0; j < k; j++) {
@@ -191,14 +196,14 @@
         serie(L, g, 1, pts, SERIES[j % SERIES.length], 2.2);
       }
       L.ctx.font = MANO; L.ctx.fillStyle = C.ocre; L.ctx.textAlign = 'right'; L.ctx.textBaseline = 'bottom';
-      L.ctx.fillText('lo que predice Hardy-Weinberg', L.a.x + L.a.w - 6, L.a.y + L.a.h - p * L.a.h - 4);
+      L.ctx.fillText(t('lo que predice Hardy-Weinberg', 'Hardy-Weinberg prediction'), L.a.x + L.a.w - 6, L.a.y + L.a.h - p * L.a.h - 4);
       const q0 = 1 - p;
       const fila = (et, v) => `<span>${et}</span><span class="b" style="width:${v * 100}%"></span><span>${(v * 100).toFixed(0)} %</span>`;
       ui.lectura.innerHTML =
-        `<p class="mono" style="font-size:12px;margin-bottom:6px">Genotipos esperados (p², 2pq, q²)</p>` +
+        `<p class="mono" style="font-size:12px;margin-bottom:6px">${t('Genotipos esperados', 'Expected genotypes')} (p², 2pq, q²)</p>` +
         `<div class="barras-genotipo">${fila('AA', p * p)}${fila('Aa', 2 * p * q0)}${fila('aa', q0 * q0)}</div>` +
-        `<p style="margin-top:12px">De ${k} poblaciones: <b>${fijadas}</b> fijaron A y <b>${perdidas}</b> lo perdieron.</p>` +
-        `<p class="mano">${n <= 25 ? 'Poblaciones chicas: El azar manda' : 'Más grandes, más cerca de la línea'}</p>`;
+        `<p style="margin-top:12px">${t(`De ${k} poblaciones: <b>${fijadas}</b> fijaron A y <b>${perdidas}</b> lo perdieron.`, `Out of ${k} populations: <b>${fijadas}</b> fixed A and <b>${perdidas}</b> lost it.`)}</p>` +
+        `<p class="mano">${n <= 25 ? t('Poblaciones chicas: El azar manda', 'Small populations: Chance rules') : t('Más grandes, más cerca de la línea', 'Larger populations stay closer to the line')}</p>`;
     }
     [p0, N, G, P].forEach(i => i.addEventListener('change', correr));
     otra.addEventListener('click', correr);
@@ -209,16 +214,16 @@
   /* ---------- Índice mitótico con los datos del grupo ---------- */
   function indiceMitotico(el) {
     const fuente = el.querySelector('script[type="application/json"]');
-    const datos = fuente ? JSON.parse(fuente.textContent) : { fases: [['Interfase', 0], ['Profase', 0], ['Metafase', 0], ['Anafase', 0], ['Telofase', 0]], ciclo_h: 20 };
+    const datos = fuente ? JSON.parse(fuente.textContent) : { fases: t(['Interfase', 'Profase', 'Metafase', 'Anafase', 'Telofase'], ['Interphase', 'Prophase', 'Metaphase', 'Anaphase', 'Telophase']).map(f => [f, 0]), ciclo_h: 20 };
     el.classList.add('sim');
     el.insertAdjacentHTML('beforeend', `
       <div>
         <table class="tabla-datos">
-          <thead><tr><th>Fase</th><th>Células</th><th>%</th><th>Duración estimada</th></tr></thead>
+          <thead><tr><th>${t('Fase', 'Phase')}</th><th>${t('Células', 'Cells')}</th><th>%</th><th>${t('Duración estimada', 'Estimated duration')}</th></tr></thead>
           <tbody></tbody>
           <tfoot><tr><td>Total</td><td class="t-total"></td><td></td><td class="t-ciclo"></td></tr></tfoot>
         </table>
-        <div class="campo-ciclo">Duración del ciclo (h): <input type="number" min="1" step="0.5" value="${datos.ciclo_h || 20}"> ${datos.nota_ciclo ? '· ' + datos.nota_ciclo : ''}</div>
+        <div class="campo-ciclo">${t('Duración del ciclo (h)', 'Cycle length (h)')}: <input type="number" min="1" step="0.5" value="${datos.ciclo_h || 20}"> ${datos.nota_ciclo ? '· ' + datos.nota_ciclo : ''}</div>
       </div>
       <div class="sim-panel"><div class="sim-grafica"></div><div class="sim-lectura"></div></div>`);
     const tbody = el.querySelector('tbody');
@@ -237,7 +242,7 @@
       const h = +ciclo.value || 0;
       filas.forEach((f, i) => {
         const pr = total ? n[i] / total : 0;
-        f.querySelector('.pct').textContent = (pr * 100).toFixed(1);
+        f.querySelector('.pct').textContent = dec(pr * 100, 1);
         f.querySelector('.dur').textContent = h ? hm(pr * h) : '';
       });
       el.querySelector('.t-total').textContent = total;
@@ -258,7 +263,7 @@
         ctx.fillStyle = colores[i % colores.length]; ctx.fillRect(114, y - 10, bw, 20);
         ctx.fillStyle = C.tinta; ctx.textAlign = 'left'; ctx.fillText(String(v), 120 + bw, y);
       });
-      lectura.innerHTML = `<p>Índice mitótico = <b>${im.toFixed(1)} %</b></p><p class="mano">${enDivision} de ${total} células estaban dividiéndose</p>`;
+      lectura.innerHTML = `<p>${t('Índice mitótico', 'Mitotic index')} = <b>${dec(im, 1)} %</b></p><p class="mano">${t(`${enDivision} de ${total} células estaban dividiéndose`, `${enDivision} of ${total} cells were dividing`)}</p>`;
     }
     el.addEventListener('input', calcular);
     calcular();
@@ -270,9 +275,9 @@
     const ui = estructura(el);
     const L = lienzo(ui.grafica, +el.dataset.ancho || 560, +el.dataset.alto || 360);
     const nMax = +el.dataset.nmax || 23;
-    const N = control(ui.controles, el.dataset.etiquetaN || 'Pares de cromosomas (n)', 1, nMax, 1, +el.dataset.n || 2);
-    const Z = casilla(ui.controles, el.dataset.etiquetaCigotos || 'Combinar con los gametos del otro progenitor', false);
-    const miles = v => v.toLocaleString('es-CO');
+    const N = control(ui.controles, el.dataset.etiquetaN || t('Pares de cromosomas (n)', 'Chromosome pairs (n)'), 1, nMax, 1, +el.dataset.n || 2);
+    const Z = casilla(ui.controles, el.dataset.etiquetaCigotos || t('Combinar con los gametos del otro progenitor', 'Combine with the other parent’s gametes'), false);
+    const miles = v => v.toLocaleString(LOC);
 
     function dibujar() {
       const n = +N.value, cig = Z.checked;
@@ -295,9 +300,9 @@
       ctx.strokeStyle = C.tinta; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(a.x, a.y + a.h); ctx.lineTo(a.x + a.w, a.y + a.h); ctx.stroke();
       ctx.fillStyle = C.tinta; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-      ctx.fillText('PARES DE CROMOSOMAS (n)', a.x + a.w / 2, a.y + a.h + 30);
+      ctx.fillText(t('PARES DE CROMOSOMAS (n)', 'CHROMOSOME PAIRS (n)'), a.x + a.w / 2, a.y + a.h + 30);
       ctx.save(); ctx.translate(14, a.y + a.h / 2); ctx.rotate(-Math.PI / 2); ctx.textBaseline = 'middle';
-      ctx.fillText(cig ? 'CIGOTOS POSIBLES' : 'GAMETOS POSIBLES', 0, 0); ctx.restore();
+      ctx.fillText(cig ? t('CIGOTOS POSIBLES', 'POSSIBLE ZYGOTES') : t('GAMETOS POSIBLES', 'POSSIBLE GAMETES'), 0, 0); ctx.restore();
       const px = k => a.x + (k - 1) / (nMax - 1 || 1) * a.w;
       const py = k => a.y + a.h - (k * (cig ? 2 : 1) * Math.LOG10E * Math.LN2) / ymax * a.h;
       // barras de 1 a nMax; las que ya se alcanzaron, en lacre
@@ -322,8 +327,8 @@
         combos = `<div style="margin-top:8px">${filas.join('')}</div>`;
       }
       ui.lectura.innerHTML =
-        `<p>Con <b>${n}</b> par(es): <b>${miles(total)}</b> ${cig ? 'cigotos' : 'gametos'} distintos.</p>` + combos +
-        `<p class="mano">${n === 23 ? (cig ? 'Y sin contar el entrecruzamiento' : 'Así de único es cada gameto humano') : (n <= 4 && !cig ? 'Rojo: Materno · Azul: Paterno' : 'Mueve n hasta 23')}</p>`;
+        t(`<p>Con <b>${n}</b> par(es): <b>${miles(total)}</b> ${cig ? 'cigotos' : 'gametos'} distintos.</p>`, `<p>With <b>${n}</b> pair(s): <b>${miles(total)}</b> different ${cig ? 'zygotes' : 'gametes'}.</p>`) + combos +
+        `<p class="mano">${n === 23 ? (cig ? t('Y sin contar el entrecruzamiento', 'And that is without crossing over') : t('Así de único es cada gameto humano', 'That is how unique each human gamete is')) : (n <= 4 && !cig ? t('Rojo: Materno · Azul: Paterno', 'Red: Maternal · Blue: Paternal') : t('Mueve n hasta 23', 'Move n up to 23'))}</p>`;
     }
     N.addEventListener('input', dibujar);
     Z.addEventListener('change', dibujar);
@@ -337,18 +342,18 @@
     const ui = estructura(el);
     const L = lienzo(ui.grafica, +d.ancho || 620, +d.alto || 380);
     const D = (d.alelo || 'R').toUpperCase(), r = D.toLowerCase();
-    const dom = d.dominante || 'dominantes', rec = d.recesivo || 'recesivos';
+    const dom = d.dominante || t('dominantes', 'dominant'), rec = d.recesivo || t('recesivos', 'recessive');
     const nMax = +d.nmax || 1000;
     const GENOTIPOS = [[D, D], [D, r], [r, r]];
     const nombre = v => GENOTIPOS[v].join('');
-    const P1 = control(ui.controles, d.etiquetaP1 || 'Progenitor 1', 0, 2, 1, d.p1 || 1, nombre);
-    const P2 = control(ui.controles, d.etiquetaP2 || 'Progenitor 2', 0, 2, 1, d.p2 || 1, nombre);
-    const N = control(ui.controles, d.etiquetaN || 'Descendientes', 4, nMax, 4, d.n || 20);
-    const otra = boton(ui.controles, d.etiquetaBoton || '↻ Nueva siembra');
+    const P1 = control(ui.controles, d.etiquetaP1 || t('Progenitor 1', 'Parent 1'), 0, 2, 1, d.p1 || 1, nombre);
+    const P2 = control(ui.controles, d.etiquetaP2 || t('Progenitor 2', 'Parent 2'), 0, 2, 1, d.p2 || 1, nombre);
+    const N = control(ui.controles, d.etiquetaN || t('Descendientes', 'Offspring'), 4, nMax, 4, d.n || 20);
+    const otra = boton(ui.controles, d.etiquetaBoton || t('↻ Nueva siembra', '↻ New cross'));
     // cada descendiente saca un alelo de cada progenitor; mover N solo agrega o quita descendientes
     let azar = [];
     const sortear = () => { azar = Array.from({ length: nMax }, () => [Math.random() < 0.5 ? 0 : 1, Math.random() < 0.5 ? 0 : 1]); };
-    const pct = v => (v * 100).toLocaleString('es-CO', { maximumFractionDigits: 1 }) + ' %';
+    const pct = v => (v * 100).toLocaleString(LOC, { maximumFractionDigits: 1 }) + ' %';
 
     function dibujar() {
       const a = GENOTIPOS[+P1.value], b = GENOTIPOS[+P2.value], n = +N.value;
@@ -365,8 +370,8 @@
       const lado = 96, x0 = 74, y0 = 104;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.font = MONO; ctx.fillStyle = C.suave;
-      ctx.fillText('GAMETOS DEL PROGENITOR 1', x0 + lado, 28);
-      ctx.save(); ctx.translate(18, y0 + lado); ctx.rotate(-Math.PI / 2); ctx.fillText('PROGENITOR 2', 0, 0); ctx.restore();
+      ctx.fillText(t('GAMETOS DEL PROGENITOR 1', 'GAMETES FROM PARENT 1'), x0 + lado, 28);
+      ctx.save(); ctx.translate(18, y0 + lado); ctx.rotate(-Math.PI / 2); ctx.fillText(t('PROGENITOR 2', 'PARENT 2'), 0, 0); ctx.restore();
       const letra = (t, x, y) => { ctx.font = '600 30px Fraunces, Georgia, serif'; ctx.fillStyle = t === D ? C.lacre : C.azul; ctx.fillText(t, x, y); };
       a.forEach((x, i) => letra(x, x0 + lado * (i + 0.5), y0 - 24));
       b.forEach((y, j) => letra(y, x0 - 24, y0 + lado * (j + 0.5)));
@@ -378,7 +383,7 @@
         letra(g[0], cx + lado / 2 - 12, cy + lado / 2); letra(g[1], cx + lado / 2 + 12, cy + lado / 2);
       }));
       ctx.font = MANO; ctx.fillStyle = C.ocre;
-      ctx.fillText('cada casilla: 1 de 4', x0 + lado, y0 + 2 * lado + 32);
+      ctx.fillText(t('cada casilla: 1 de 4', 'each square: 1 in 4'), x0 + lado, y0 + 2 * lado + 32);
 
       // lo que salió frente a lo esperado
       const bx = 350, by = 50, bh = h - 106, bw = 76, sep = 40;
@@ -398,15 +403,15 @@
       });
       ctx.strokeStyle = C.tinta; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(bx, by + bh); ctx.lineTo(w - 20, by + bh); ctx.stroke();
-      ctx.font = MANO; ctx.fillStyle = C.ocre; ctx.fillText('línea punteada: Lo esperado', bx + (w - 20 - bx) / 2, 24);
+      ctx.font = MANO; ctx.fillStyle = C.ocre; ctx.fillText(t('línea punteada: Lo esperado', 'dashed line: Expected'), bx + (w - 20 - bx) / 2, 24);
 
       const color = (c, t) => `<b style="color:${c}">${t}</b>`;
-      const razon = nd && nr ? `Razón: <b>${(nd / nr).toLocaleString('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} a 1</b>` : 'Todos los descendientes se ven iguales';
+      const razon = nd && nr ? `${t('Razón', 'Ratio')}: <b>${dec(nd / nr, 2)} ${t('a', 'to')} 1</b>` : t('Todos los descendientes se ven iguales', 'All the offspring look the same');
       const lejos = Math.abs(nd / n - esperado);
       ui.lectura.innerHTML =
-        `<p style="margin-bottom:6px">${color(C.lacre, nd.toLocaleString('es-CO'))} ${dom} (${pct(nd / n)})<br>${color(C.azul, nr.toLocaleString('es-CO'))} ${rec} (${pct(nr / n)})</p>` +
+        `<p style="margin-bottom:6px">${color(C.lacre, nd.toLocaleString(LOC))} ${dom} (${pct(nd / n)})<br>${color(C.azul, nr.toLocaleString(LOC))} ${rec} (${pct(nr / n)})</p>` +
         `<p style="margin-bottom:6px">${razon}</p>` +
-        `<p class="mano">${esperado === 1 || esperado === 0 ? 'Aquí el azar no cambia nada' : lejos > 0.04 ? 'El azar todavía se nota' : 'Muy cerca de lo esperado'}</p>`;
+        `<p class="mano">${esperado === 1 || esperado === 0 ? t('Aquí el azar no cambia nada', 'Chance changes nothing here') : lejos > 0.04 ? t('El azar todavía se nota', 'Chance still shows') : t('Muy cerca de lo esperado', 'Very close to the expected ratio')}</p>`;
     }
     [P1, P2, N].forEach(i => i.addEventListener('input', dibujar));
     otra.addEventListener('click', () => { sortear(); dibujar(); });

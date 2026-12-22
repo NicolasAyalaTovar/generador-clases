@@ -112,20 +112,24 @@ def leer_meta(html, nombre):
     return m.group(1) if m else ''
 
 
-def carpeta_nueva(macrotema):
-    """AAAA-MM-macrotema-sN, con N = la sesión que sigue de ese macrotema."""
+def en_ingles(html):
+    return bool(re.search(r'<html[^>]*\blang="en', html, re.I))
+
+
+def carpeta_nueva(macrotema, ingles=False):
+    """AAAA-MM-macrotema-sN (o -sN-en), con N = la sesión que sigue de ese macrotema en ese idioma."""
     n = 0
     for ruta in glob.glob(os.path.join(CLASES, '*', 'index.html')):
         if os.path.basename(os.path.dirname(ruta)).startswith('_'):
             continue
         with open(ruta, encoding='utf-8') as f:
             html = f.read()
-        if slug(leer_meta(html, 'macrotema')) == slug(macrotema):
+        if slug(codigo.unescape(leer_meta(html, 'macrotema'))) == slug(macrotema) and en_ingles(html) == ingles:
             orden = leer_meta(html, 'orden')
             n = max(n, int(orden) if orden.isdigit() else 0)
     n += 1
     while True:
-        nombre = f'{datetime.date.today():%Y-%m}-{slug(macrotema)}-s{n}'
+        nombre = f'{datetime.date.today():%Y-%m}-{slug(macrotema)}-s{n}{"-en" if ingles else ""}'
         if not os.path.exists(os.path.join(CLASES, nombre)):
             return nombre, n
         n += 1
@@ -298,7 +302,7 @@ def vista_trabajo():
 # ---------------------------------------------------------------- Editar datos y eliminar (sin Claude)
 
 # Folios cuyo tiempo depende del método, no de la duración: no se estiran ni se encogen
-TIEMPO_FIJO = {'portada', 'justo-a-tiempo', 'orientadora', 'pares', 'dato', 'rubrica', 'respuesta',
+TIEMPO_FIJO = {'portada', 'justo-a-tiempo', 'orientadora', 'pares', 'dato', 'rubrica', 'respuesta', 'video',
                'pregunta-abierta', 'referencias'}
 ACTIVIDADES = {'laboratorio', 'parejas', 'datos', 'quiz'}
 MIN_RUBRICA = 2
@@ -308,6 +312,15 @@ FOLIO_RUBRICA = """  <!-- 00 · RÚBRICA · 2 min -->
     <h2>Así se evaluará la sesión</h2>
     <aside class="notas">
       <p>Mostrar los criterios antes de empezar la actividad y preguntar si alguno no está claro.</p>
+    </aside>
+  </section>
+
+"""
+FOLIO_RUBRICA_EN = """  <!-- 00 · RÚBRICA · 2 min -->
+  <section class="dia" data-tipo="rubrica" data-min="2" data-rubrica="%s">
+    <h2>How this session will be assessed</h2>
+    <aside class="notas">
+      <p>Show the criteria before starting the activity and ask whether any of them is unclear.</p>
     </aside>
   </section>
 
@@ -371,7 +384,7 @@ def editar_html(html, curso, sesion, duracion, rubrica):
     """Devuelve (html nuevo, avisos para el docente)."""
     antes = {k: codigo.unescape(leer_meta(html, k)) for k in ('curso', 'duracion', 'rubrica')}
     html = poner_meta(html, 'curso', curso)
-    html = poner_meta(html, 'sesion', f'Sesión {sesion}')
+    html = poner_meta(html, 'sesion', f'{"Session" if en_ingles(html) else "Sesión"} {sesion}')
     html = poner_meta(html, 'duracion', str(duracion))
     html = poner_meta(html, 'rubrica', rubrica)
     html = re.sub(r'(<title>[^<]*?)%s(</title>)' % re.escape(codigo.escape(antes['curso'])),
@@ -397,7 +410,7 @@ def editar_html(html, curso, sesion, duracion, rubrica):
             if nuevo is None:
                 nuevo = next((i for i, x in enumerate(tipos) if x in ACTIVIDADES),
                              next((i for i, x in enumerate(tipos) if x in ('pregunta-abierta', 'referencias')), len(tipos)))
-            folios.insert(nuevo, FOLIO_RUBRICA % rubrica)
+            folios.insert(nuevo, (FOLIO_RUBRICA_EN if en_ingles(html) else FOLIO_RUBRICA) % rubrica)
             if 'rubricas/banco.js' not in html:
                 script = '<script src="../../rubricas/banco.js" defer></script>\n  '
                 corte = re.search(r'<script[^>]*motor/libreta\.js', html).start()
@@ -422,9 +435,132 @@ def editar_html(html, curso, sesion, duracion, rubrica):
     return html[:inicio] + ''.join(folios) + html[fin:], avisos
 
 
+BANCO = os.path.join(RAIZ, 'rubricas', 'banco.js')
+COPIAS_BANCO = os.path.join(REGISTRO, 'respaldos-rubricas')
+ES_RUBRICAS = re.compile(r'(window\.RUBRICAS\s*=\s*)(\[.*?\])(;\s*(?:/\*|window\.|\Z))', re.S)
+ES_FUENTES = re.compile(r'window\.RUBRICAS_FUENTES\s*=\s*(\{.*?\});\s*\Z', re.S)
+
+
+def leer_banco():
+    """(texto, rúbricas, claves de las fuentes)."""
+    with open(BANCO, encoding='utf-8') as f:
+        texto = f.read()
+    try:
+        return texto, json.loads(ES_RUBRICAS.search(texto).group(2)), set(json.loads(ES_FUENTES.search(texto).group(1)))
+    except (AttributeError, ValueError):
+        raise NoSePuede('No pude leer rubricas/banco.js: Quedó mal escrito. Pídele a Claude que lo repare.')
+
+
 def rubricas_del_banco():
-    with open(os.path.join(RAIZ, 'rubricas', 'banco.js'), encoding='utf-8') as f:
-        return set(re.findall(r"^\s*id: '([\w-]+)'", f.read(), re.M))
+    return {r['id'] for r in leer_banco()[1]}
+
+
+def guardar_banco(texto, rubricas):
+    """Escribe el banco y devuelve la copia del anterior, para poder deshacer."""
+    os.makedirs(COPIAS_BANCO, exist_ok=True)
+    copia = f'{datetime.datetime.now():%Y%m%d-%H%M%S}-{secrets.token_hex(2)}.js'
+    shutil.copyfile(BANCO, os.path.join(COPIAS_BANCO, copia))
+    datos = json.dumps(rubricas, ensure_ascii=False, indent=2)
+    with open(BANCO + '.tmp', 'w', encoding='utf-8', newline='\n') as f:
+        f.write(ES_RUBRICAS.sub(lambda m: m.group(1) + datos + m.group(3), texto, count=1))
+    os.replace(BANCO + '.tmp', BANCO)
+    return copia
+
+
+def limpiar_rubrica(d, forma=None):
+    """Deja solo los campos conocidos, como texto. `forma` es la versión en español que debe imitar la inglesa."""
+    def texto(v, que, obligatorio=True, tope=900):
+        v = ' '.join(str(v if v is not None else '').split())
+        v = re.sub(r'"([^"]*)"', '“\\1”', v)  # regla de escritura: comillas tipográficas
+        if obligatorio and not v:
+            raise NoSePuede(f'Falta completar: {que}.')
+        if len(v) > tope:
+            raise NoSePuede(f'El texto es muy largo: {que}.')
+        return v
+
+    def lista(v, que, minimo=1, maximo=30):
+        if not isinstance(v, list) or not minimo <= len(v) <= maximo:
+            raise NoSePuede(f'Revisa {que}: Debe haber entre {minimo} y {maximo}.')
+        return v
+    donde = ' (versión en inglés)' if forma else ''
+    r = {k: texto(d.get(k), n + donde) for k, n in
+         (('nombre', 'El nombre'), ('instrumento', 'El instrumento'), ('momento', 'El momento'), ('uso', 'Cuándo usarla'))}
+    r['agente'] = [texto(x, 'Quién evalúa' + donde) for x in lista(d.get('agente'), 'quién evalúa' + donde, 1, 5)]
+    r['escala'] = [texto(x, 'Un nivel de la escala' + donde) for x in lista(d.get('escala'), 'los niveles de la escala' + donde, 2, 6)]
+    if d.get('criterios') is not None:
+        r['criterios'] = [{'nombre': texto(c.get('nombre'), 'El nombre de un criterio' + donde),
+                           'competencia': texto(c.get('competencia'), 'La competencia de un criterio' + donde),
+                           'niveles': [texto(n, 'Una descripción de los criterios' + donde) for n in
+                                       lista(c.get('niveles'), 'los niveles de cada criterio' + donde, len(r['escala']), len(r['escala']))]}
+                          for c in lista(d['criterios'], 'los criterios' + donde, 1, 12)]
+        r['competencias'] = list(dict.fromkeys(c['competencia'] for c in r['criterios']))
+    else:
+        r['items'] = [texto(x, 'Un ítem' + donde) for x in lista(d.get('items'), 'los ítems' + donde, 1, 20)]
+        r['competencias'] = [texto(x, 'Una competencia' + donde) for x in lista(d.get('competencias'), 'las competencias' + donde, 1, 8)]
+    if d.get('reflexion'):
+        r['reflexion'] = [texto(x, 'Una pregunta de reflexión' + donde) for x in lista(d['reflexion'], 'las preguntas de reflexión' + donde, 0, 10)]
+    if forma:
+        iguales = all(len(r.get(k, [])) == len(forma.get(k, [])) for k in ('criterios', 'items', 'escala'))
+        if not iguales:
+            raise NoSePuede('La versión en inglés debe tener los mismos criterios, ítems y niveles que la versión en español.')
+    else:
+        r['origen'] = texto(d.get('origen'), 'El origen', False)
+    return r
+
+
+def clases_con(rubrica):
+    usan = []
+    for ruta in glob.glob(os.path.join(CLASES, '*', 'index.html')):
+        with open(ruta, encoding='utf-8') as f:
+            html = f.read()
+        if f'data-rubrica="{rubrica}"' in html and not os.path.basename(os.path.dirname(ruta)).startswith('_'):
+            usan.append(f'{codigo.unescape(leer_meta(html, "macrotema"))} ({codigo.unescape(leer_meta(html, "sesion"))})')
+    return usan
+
+
+def guardar_rubrica(d):
+    """Crea la rúbrica (sin id) o reemplaza la que tiene ese id."""
+    texto, banco, fuentes = leer_banco()
+    ident = str(d.get('id') or '')
+    try:
+        nueva = limpiar_rubrica(d)
+        if d.get('en'):
+            nueva['en'] = limpiar_rubrica(d['en'], nueva)
+        nueva['fuentes'] = [k for k in d.get('fuentes') or [] if k in fuentes]
+    except (AttributeError, TypeError):
+        raise NoSePuede('No entendí los datos de la rúbrica. Recarga la página.')
+    ids = [r['id'] for r in banco]
+    if ident:
+        if ident not in ids:
+            raise NoSePuede('Esa rúbrica ya no está en el banco. Recarga la página.')
+        banco[ids.index(ident)] = {'id': ident, **nueva}
+    else:
+        base = ident = slug(nueva['nombre'])
+        n = 2
+        while ident in ids:
+            ident, n = f'{base}-{n}', n + 1
+        banco.append({'id': ident, **nueva})
+    return {'ok': True, 'rubrica': ident, 'copia': guardar_banco(texto, banco)}
+
+
+def eliminar_rubrica(ident):
+    texto, banco, _ = leer_banco()
+    if ident not in [r['id'] for r in banco]:
+        raise NoSePuede('Esa rúbrica ya no está en el banco. Recarga la página.')
+    usan = clases_con(ident)
+    if usan:
+        raise NoSePuede('No la eliminé porque la usan estas clases: ' + ', '.join(usan)
+                        + '. Cámbiales la rúbrica con “Editar datos” y vuelve a intentarlo.')
+    return {'ok': True, 'copia': guardar_banco(texto, [r for r in banco if r['id'] != ident])}
+
+
+def restaurar_banco(copia):
+    ruta = os.path.join(COPIAS_BANCO, copia)
+    if not re.fullmatch(r'\d{8}-\d{6}-[0-9a-f]{4}\.js', copia) or not os.path.isfile(ruta):
+        raise NoSePuede('Ya no encuentro esa copia.')
+    shutil.copyfile(ruta, BANCO + '.tmp')
+    os.replace(BANCO + '.tmp', BANCO)
+    return {'ok': True}
 
 
 def copia_de(tipo, carpeta):
@@ -537,6 +673,37 @@ class Pagina(SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(cuerpo)
 
+    def tramo(self):
+        """Responde un pedido parcial (Range): sin esto no se puede adelantar un video propio. False si no aplica."""
+        m = re.fullmatch(r'bytes=(\d+)-(\d*)', self.headers.get('Range', ''))
+        ruta = self.translate_path(self.path)
+        if not m or not os.path.isfile(ruta):
+            return False
+        total = os.path.getsize(ruta)
+        ini, fin = int(m.group(1)), min(int(m.group(2) or total - 1), total - 1)
+        if ini > fin:
+            self.send_error(416)
+            return True
+        self.send_response(206)
+        self.send_header('Content-Type', self.guess_type(ruta))
+        self.send_header('Accept-Ranges', 'bytes')
+        self.send_header('Content-Range', f'bytes {ini}-{fin}/{total}')
+        self.send_header('Content-Length', str(fin - ini + 1))
+        self.end_headers()
+        with open(ruta, 'rb') as f:
+            f.seek(ini)
+            falta = fin - ini + 1
+            try:
+                while falta:
+                    trozo = f.read(min(falta, 1 << 18))
+                    if not trozo:
+                        break
+                    self.wfile.write(trozo)
+                    falta -= len(trozo)
+            except ConnectionError:  # el reproductor corta cuando ya tiene lo que necesita
+                pass
+        return True
+
     def do_HEAD(self):
         if self.local():
             self.send_error(404) if self.reservada() else super().do_HEAD()
@@ -546,14 +713,14 @@ class Pagina(SimpleHTTPRequestHandler):
             return
         ruta = self.path.split('?')[0]
         if ruta == '/api/estado':
-            self.json({'app': 'libreta-de-clases', 'token': TOKEN, 'claude': estado_claude('forzar' in self.path)})
+            self.json({'app': 'libreta-de-clases', 'token': TOKEN, 'claude': None if 'rapido' in self.path else estado_claude('forzar' in self.path)})
         elif ruta == '/api/hola':
             self.json({'app': 'libreta-de-clases', 'version': VERSION})
         elif ruta == '/api/trabajo':
             self.json(vista_trabajo())
         elif self.reservada():
             self.send_error(404)
-        else:
+        elif not self.tramo():
             super().do_GET()
 
     def do_POST(self):
@@ -575,7 +742,7 @@ class Pagina(SimpleHTTPRequestHandler):
             macrotema, pedido = str(d.get('macrotema', '')).strip(), str(d.get('pedido', '')).strip()
             if not macrotema or not pedido.startswith('/clase-nico'):
                 return self.json({'error': 'Falta el macrotema.'}, 400)
-            carpeta, orden = carpeta_nueva(macrotema)
+            carpeta, orden = carpeta_nueva(macrotema, d.get('idioma') == 'en')
             pedido += f'\nCarpeta: clases/{carpeta} (meta orden: {orden})'
             self.lanzar('nueva', carpeta, macrotema, pedido)
         elif self.path == '/api/cambiar':
@@ -597,6 +764,18 @@ class Pagina(SimpleHTTPRequestHandler):
             except NoSePuede as e:
                 self.json({'error': str(e)}, 409)
             except (OSError, UnicodeDecodeError, subprocess.SubprocessError) as e:
+                self.json({'error': f'No se pudo completar: {e}'}, 500)
+        elif self.path in ('/api/rubrica', '/api/rubrica/eliminar', '/api/rubrica/restaurar'):
+            try:
+                with candado_clases:
+                    if trabajo['estado'] == 'corriendo':
+                        raise NoSePuede('Claude está trabajando en una clase y puede estar usando el banco. Espera a que termine.')
+                    self.json(guardar_rubrica(d) if self.path == '/api/rubrica'
+                              else eliminar_rubrica(str(d.get('id', ''))) if self.path.endswith('eliminar')
+                              else restaurar_banco(str(d.get('copia', ''))))
+            except NoSePuede as e:
+                self.json({'error': str(e)}, 409)
+            except (OSError, UnicodeDecodeError) as e:
                 self.json({'error': f'No se pudo completar: {e}'}, 500)
         elif self.path == '/api/cerrar':  # una versión más nueva de la aplicación toma el relevo
             if trabajo['estado'] == 'corriendo':

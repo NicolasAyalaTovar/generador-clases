@@ -103,13 +103,13 @@ Folio solo de texto: el motor lo centra en la hoja.
 ```
 
 ## explicacion (Morales y Landa, 2004)
-Solo título + algo visual + “Nota:” + referencia en la esquina. Lo que el docente dice va en las notas. Lo visual lo dibujas tú (SVG por pasos, simulación, tabla); `foto-vacia` solo para fotografías reales o videos que no se pueden dibujar.
+Solo título + algo visual + “Nota:” + referencia en la esquina. Lo que el docente dice va en las notas. Lo visual lo dibujas tú (SVG por pasos, simulación, tabla); `foto-vacia` solo para fotografías reales que no se pueden dibujar.
 ```html
 <section class="dia" data-tipo="explicacion" data-min="8">
   <h2>Título que dice la idea</h2>
   <div class="esquema">
     <!-- SVG que se arma por pasos o data-sim; solo si no se puede dibujar: -->
-    <div class="foto-vacia" style="width: 600px;">Espacio para el video de … (qué mostrar y dónde conseguirlo)</div>
+    <div class="foto-vacia" style="width: 600px;">Espacio para la fotografía de … (qué mostrar y dónde conseguirla)</div>
   </div>
   <p class="nota-clave">Una frase con lo que puede salir en el examen.</p>
   <p class="cita">Autor (año)</p>
@@ -117,6 +117,18 @@ Solo título + algo visual + “Nota:” + referencia en la esquina. Lo que el d
 </section>
 ```
 El motor antepone “Nota:” al texto de `.nota-clave`, del mismo tamaño que la frase. La frase empieza con mayúscula.
+
+## video (solo si el pedido trae videos)
+Un video por folio, justo antes o después de la explicación que apoya. El motor pone la portada y carga el reproductor al hacer clic; al pasar de folio el video se detiene. Sirve un enlace de YouTube o Vimeo, o un archivo de `material/videos/`. `data-inicio` y `data-fin` (segundos o m:ss) son opcionales y muestran solo un fragmento. Con “Videos: No incluir” este folio no existe.
+```html
+<section class="dia" data-tipo="video" data-min="4">
+  <h2>Título que dice qué mirar</h2>
+  <div class="video" data-src="https://www.youtube.com/watch?v=XXXXXXXXXXX" data-inicio="0:35" data-fin="2:10" data-titulo="Título real del video · Canal"></div>
+  <p class="nota-clave">La idea que el video deja ver.</p>
+  <p class="cita">Canal (año)</p>
+  <aside class="notas"><p>Qué pedir que observen antes de iniciar, dónde pausar y qué preguntar al final.</p></aside>
+</section>
+```
 
 ## respuesta (respuesta explícita de la pregunta orientadora)
 ```html
@@ -132,7 +144,7 @@ El motor antepone “Nota:” al texto de `.nota-clave`, del mismo tamaño que l
 ```
 
 ## rubrica (rúbrica de la sesión, desde el banco)
-El motor arma la tabla con `rubricas/banco.js` (criterio, competencia y desempeño excelente; o ítems con su escala). La clase debe cargar `<script src="../../rubricas/banco.js" defer></script>` antes de `libreta.js`. Ids disponibles: `trabajo-clase`, `quiz-competencias`, `informe-laboratorio`, `sustentacion-oral`, `salida-campo`, `autoevaluacion-laboratorio`, `autoevaluacion-sesion`, `coevaluacion`.
+El motor arma la tabla con `rubricas/banco.js` (criterio, competencia y desempeño excelente; o ítems con su escala). La clase debe cargar `<script src="../../rubricas/banco.js" defer></script>` antes de `libreta.js`. El docente edita el banco desde la aplicación: Los ids que valen son los de `rubricas/banco.js`. De fábrica: `trabajo-clase`, `quiz-competencias`, `informe-laboratorio`, `sustentacion-oral`, `salida-campo`, `autoevaluacion-laboratorio`, `autoevaluacion-sesion`, `coevaluacion`.
 ```html
 <section class="dia" data-tipo="rubrica" data-min="2" data-rubrica="informe-laboratorio">
   <h2>Así se evaluará la práctica</h2>

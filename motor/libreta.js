@@ -36,6 +36,10 @@
   const meta = n => { const m = $(`meta[name="${n}"]`); return m ? m.content : ''; };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const pad = n => String(n).padStart(2, '0');
+  /* idioma de los folios: <html lang="es-CO"> o <html lang="en">. La ventana del presentador y ?revisar son del docente y quedan en español */
+  const EN = /^en/i.test(document.documentElement.lang);
+  const L = (es, en) => EN ? en : es;
+  const AYUDA_RELOJ = L('Clic: Iniciar o pausar · Doble clic: Reiniciar', 'Click: Start or pause · Double click: Reset');
   const limitar = (v, a, b) => Math.max(a, Math.min(b, v));
   const titulo = d => { const h = $('h1, h2, .pregunta-grande, .enunciado, .hipotesis', d); return h ? h.textContent.trim() : ''; };
 
@@ -78,6 +82,7 @@
     const barra = $('.progreso span');
     if (barra) barra.style.width = ((actual + 1) / dias.length * 100) + '%';
     if (actual > 0 && inicioCrono === null) inicioCrono = Date.now();
+    ajustarRubrica(d);
     document.dispatchEvent(new CustomEvent('libreta:folio', { detail: { dia: d, indice: actual, paso } }));
     if (PRESENTADOR) actualizarPresentador();
     else avisar();
@@ -161,8 +166,8 @@
     });
     const conRespuesta = !!$('[data-correcta]', q);
     if (!$('.pie-quiz', q)) {
-      q.insertAdjacentHTML('beforeend', '<div class="pie-quiz solo-pantalla"><span class="total">0 votos · clic suma, clic derecho resta, doble clic en la cifra para escribirla</span>' +
-        (conRespuesta ? '<button class="boton-revelar" type="button">Revelar (R)</button>' : '') + '</div>');
+      q.insertAdjacentHTML('beforeend', '<div class="pie-quiz solo-pantalla"><span class="total">' + L('0 votos · clic suma, clic derecho resta, doble clic en la cifra para escribirla', '0 votes · click adds, right click subtracts, double click the number to type it') + '</span>' +
+        (conRespuesta ? '<button class="boton-revelar" type="button">' + L('Revelar', 'Reveal') + ' (R)</button>' : '') + '</div>');
     }
     if (conRespuesta) $('.boton-revelar', q).addEventListener('click', e => { e.currentTarget.blur(); accion({ tipo: 'revelar' }); });
   }
@@ -172,7 +177,7 @@
     const otra = $(`.quiz[data-pregunta="${q.dataset.pregunta}"][data-ronda="2"]`);
     if (!otra) return;
     const a = $$('.opcion', q), b = $$('.opcion', otra);
-    b.forEach((o, i) => { const p = $('.previo', o); if (p && a[i]) p.textContent = '1.ª ronda: ' + (a[i].dataset.votos || 0); });
+    b.forEach((o, i) => { const p = $('.previo', o); if (p && a[i]) p.textContent = L('1.ª ronda: ', 'Round 1: ') + (a[i].dataset.votos || 0); });
   }
   function votar(q, idx, delta, valor) {
     const ops = $$('.opcion', q);
@@ -186,7 +191,7 @@
       $('.barra', x).style.width = (total ? n / total * 100 : 0) + '%';
     });
     const t = $('.total', q);
-    if (t) t.textContent = total + (total === 1 ? ' voto' : ' votos');
+    if (t) t.textContent = total + (total === 1 ? L(' voto', ' vote') : L(' votos', ' votes'));
     compararRondas(q);
   }
 
@@ -210,7 +215,7 @@
         <line class="poste" x1="26" y1="18" x2="26" y2="282"/><line class="poste" x1="174" y1="18" x2="174" y2="282"/>
       </svg>
       <span class="cifra-t"></span>
-      <span class="ayuda solo-pantalla">Clic: Iniciar o pausar · Doble clic: Reiniciar</span>`;
+      <span class="ayuda solo-pantalla">${AYUDA_RELOJ}</span>`;
     const sup = $('.arena-sup', el), inf = $('.arena-inf', el), chorro = $('.chorro', el), cifra = $('.cifra-t', el);
     let acumulado = 0, desde = null, raf = null;
     const transcurrido = () => Math.min(total, acumulado + (desde ? Date.now() - desde : 0));
@@ -241,7 +246,7 @@
   function montarTemporizador(t) {
     const total = parseInt(t.dataset.seg || '300', 10);
     let resto = total, id = null;
-    t.innerHTML = '<span class="cifra-t"></span><span class="ayuda solo-pantalla">Clic: Iniciar o pausar · Doble clic: Reiniciar</span>';
+    t.innerHTML = '<span class="cifra-t"></span><span class="ayuda solo-pantalla">' + AYUDA_RELOJ + '</span>';
     const pintar = () => {
       $('.cifra-t', t).textContent = Math.floor(resto / 60) + ':' + pad(resto % 60);
       t.classList.toggle('poco', resto <= 60 && resto > 0);
@@ -354,13 +359,14 @@
   /* ---------- Impresión y PDF ---------- */
   function prepararImpresion() {
     document.documentElement.classList.add('modo-impresion');
+    dias.forEach(ajustarRubrica);
     if (!CON_NOTAS) return;
     dias.forEach((d, n) => {
       const notas = $('.notas', d);
       const pg = document.createElement('section');
       pg.className = 'pagina-notas';
-      pg.innerHTML = `<header class="rotulo"><span>${esc(meta('curso'))}</span><span class="rotulo-tipo">Notas del docente</span><span>Folio ${pad(n + 1)}${d._min ? ' · ' + d._min + ' min' : ''}</span></header>` +
-        `<h3>${esc(titulo(d))}</h3>` + (notas ? notas.innerHTML : '<p><em>Sin notas.</em></p>');
+      pg.innerHTML = `<header class="rotulo"><span>${esc(meta('curso'))}</span><span class="rotulo-tipo">${L('Notas del docente', 'Teacher notes')}</span><span>${L('Folio', 'Slide')} ${pad(n + 1)}${d._min ? ' · ' + d._min + ' min' : ''}</span></header>` +
+        `<h3>${esc(titulo(d))}</h3>` + (notas ? notas.innerHTML : `<p><em>${L('Sin notas.', 'No notes.')}</em></p>`);
       d.after(pg);
     });
   }
@@ -370,21 +376,70 @@
     const id = d.dataset.rubrica;
     let caja = $('.rubrica-folio', d);
     if (!caja) { caja = document.createElement('div'); caja.className = 'rubrica-folio'; const n = $('.notas', d); n ? d.insertBefore(caja, n) : d.appendChild(caja); }
-    const r = (window.RUBRICAS || []).find(x => x.id === id);
+    const base = (window.RUBRICAS || []).find(x => x.id === id);
+    const r = base && EN && base.en ? { ...base, ...base.en } : base;
     if (!r) { caja.innerHTML = `<p class="foto-vacia">No encontré la rúbrica “${esc(id || '')}”. Revisa que la clase cargue ../../rubricas/banco.js y que el id exista.</p>`; return; }
     if (!$('h2', d)) d.insertBefore(Object.assign(document.createElement('h2'), { textContent: r.nombre }), caja);
-    const info = `<p class="rub-meta">${esc(r.instrumento)} · ${esc(r.agente.join(', '))} · Competencias: ${esc(r.competencias.join(', '))}</p>`;
+    const info = `<p class="rub-meta">${esc(r.instrumento)} · ${esc(r.agente.join(', '))} · ${L('Competencias', 'Competencies')}: ${esc(r.competencias.join(', '))}</p>`;
     let tabla;
     if (r.criterios) {
-      tabla = '<table><thead><tr><th>Criterio</th><th>Competencia</th><th>Desempeño esperado: ' + esc(r.escala[0]) + '</th></tr></thead><tbody>' +
+      tabla = '<table><thead><tr><th>' + L('Criterio', 'Criterion') + '</th><th>' + L('Competencia', 'Competency') + '</th><th>' + L('Desempeño esperado', 'Expected performance') + ': ' + esc(r.escala[0]) + '</th></tr></thead><tbody>' +
         r.criterios.map(c => `<tr><td class="crit">${esc(c.nombre)}</td><td class="comp">${esc(c.competencia)}</td><td>${esc(c.niveles[0])}</td></tr>`).join('') + '</tbody></table>' +
         '<div class="rub-escala">' + r.escala.map(e => `<span>${esc(e)}</span>`).join('') + '</div>';
     } else {
-      tabla = '<table><thead><tr><th>Ítem</th><th>Escala</th></tr></thead><tbody>' +
+      tabla = '<table><thead><tr><th>' + L('Ítem', 'Item') + '</th><th>' + L('Escala', 'Scale') + '</th></tr></thead><tbody>' +
         r.items.map(i => `<tr><td>${esc(i)}</td><td class="escala-c">${esc(r.escala.join(' · '))}</td></tr>`).join('') + '</tbody></table>';
     }
     caja.innerHTML = info + tabla;
     if ((r.criterios || r.items).length > 5) caja.classList.add('compacta');
+  }
+  /* Una rúbrica editada puede crecer: Se reduce hasta que quepa en el folio */
+  function ajustarRubrica(d) {
+    const caja = $('.rubrica-folio', d);
+    if (!caja || caja.dataset.ajustada || !d.offsetHeight) return;
+    caja.dataset.ajustada = '1';
+    for (let z = 1; z > 0.5 && caja.offsetTop * 1 + caja.getBoundingClientRect().height / (d.getBoundingClientRect().height / H) > H - 40; z -= 0.05) caja.style.zoom = z - 0.05;
+  }
+
+  /* ---------- Video: YouTube, Vimeo o archivo propio ---------- */
+  const segundos = s => /^\d+(:\d+)+$/.test(s || '') ? s.split(':').reduce((a, x) => a * 60 + +x, 0) : parseInt(s, 10) || 0;
+  function fuenteVideo(el) {
+    const src = (el.dataset.src || '').trim(), ini = segundos(el.dataset.inicio), fin = segundos(el.dataset.fin);
+    let m = /(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/.exec(src);
+    if (m) return { marco: `https://www.youtube-nocookie.com/embed/${m[1]}?autoplay=1&rel=0&hl=${EN ? 'en' : 'es'}` + (ini ? '&start=' + ini : '') + (fin ? '&end=' + fin : ''),
+      enlace: `https://www.youtube.com/watch?v=${m[1]}` + (ini ? '&t=' + ini + 's' : '') };
+    m = /vimeo\.com\/(?:video\/)?(\d+)/.exec(src);
+    if (m) return { marco: `https://player.vimeo.com/video/${m[1]}?autoplay=1` + (ini ? '#t=' + ini + 's' : ''), enlace: src };
+    if (/\.(mp4|webm|ogv|m4v)$/i.test(src)) return { archivo: src + (ini || fin ? '#t=' + ini + (fin ? ',' + fin : '') : ''), enlace: src };
+    return /^https?:\/\//.test(src) ? { enlace: src } : null;
+  }
+  function portadaVideo(el) {
+    const v = fuenteVideo(el);
+    el.classList.remove('viendo');
+    el.innerHTML = v ? `<button type="button" class="ver-video"><span class="triangulo"></span><b>${esc(el.dataset.titulo || L('Ver el video', 'Watch the video'))}</b></button><a class="enlace-video" href="${esc(v.enlace)}" target="_blank" rel="noopener">${esc(v.enlace)}</a>`
+      : `<span class="sin-video">${L('Falta el enlace del video', 'The video link is missing')}</span>`;
+  }
+  function verVideo(el) {
+    const v = fuenteVideo(el);
+    if (!v) return;
+    // YouTube no deja incrustar en una página abierta con doble clic (file://): Se abre en otra pestaña
+    if (PRESENTADOR || (!v.marco && !v.archivo) || (v.marco && location.protocol === 'file:')) { if (!PRESENTADOR) window.open(v.enlace, '_blank', 'noopener'); return; }
+    el.classList.add('viendo');
+    el.innerHTML = v.archivo ? `<video src="${esc(v.archivo)}" controls autoplay></video>`
+      : `<iframe src="${esc(v.marco)}" title="${esc(el.dataset.titulo || 'Video')}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  }
+  function montarVideo(el) {
+    portadaVideo(el);
+    el.addEventListener('click', e => { if (e.target.closest('.ver-video')) { e.target.closest('.ver-video').blur(); verVideo(el); } });
+  }
+  function vigilarVideos() {
+    // al salir del folio el video se detiene
+    document.addEventListener('libreta:folio', e => $$('.video.viendo').forEach(v => { if (!e.detail.dia.contains(v)) portadaVideo(v); }));
+    // tras un clic en el reproductor, las flechas y el control inalámbrico siguen moviendo los folios
+    addEventListener('blur', () => setTimeout(() => {
+      const a = document.activeElement;
+      if (a && a.tagName === 'IFRAME' && a.closest('.video') && !document.fullscreenElement) { a.blur(); window.focus(); }
+    }, 200));
   }
 
   /* ---------- Revisión de estilo ---------- */
@@ -403,11 +458,12 @@
         if (/:\s+[a-záéíóúñü]/.test(t) && !/https?:/.test(t)) { anotar(d, 'Minúscula después de dos puntos', t); p.classList.add('marca-estilo'); }
       }
       if (d.dataset.tipo !== 'portada' && !$('.notas', d)) anotar(d, 'Folio sin notas del docente', titulo(d));
-      if (['dato', 'explicacion'].includes(d.dataset.tipo) && !$('.cita', d)) anotar(d, 'Explicación sin referencia en la esquina', titulo(d));
-      if (['dato', 'explicacion'].includes(d.dataset.tipo) && !$('.nota-clave', d)) anotar(d, 'Explicación sin “Nota:”', titulo(d));
+      if (['dato', 'explicacion', 'video'].includes(d.dataset.tipo) && !$('.cita', d)) anotar(d, 'Explicación sin referencia en la esquina', titulo(d));
+      if (['dato', 'explicacion', 'video'].includes(d.dataset.tipo) && !$('.nota-clave', d)) anotar(d, 'Explicación sin “Nota:”', titulo(d));
       if (d.dataset.tipo === 'orientadora' && $$('.opcion', d).length < 5) anotar(d, 'Pregunta orientadora con menos de 5 opciones', titulo(d));
       $$('.nota-clave', d).forEach(x => { if (/^[a-záéíóúñü]/.test(x.textContent.trim())) anotar(d, 'La “Nota:” debe empezar con mayúscula', x.textContent); });
       $$('.por-verificar', d).forEach(x => anotar(d, 'Cita por verificar', x.textContent));
+      $$('.video', d).forEach(x => { if (!fuenteVideo(x)) anotar(d, 'Video sin enlace', titulo(d)); });
       $$('.foto-vacia', d).forEach(x => anotar(d, 'Pendiente del docente (imagen o video)', x.textContent));
     });
     if (!$('[data-sim]')) anotar(null, 'Interactivo', 'La clase no tiene ningún gráfico interactivo (data-sim)');
@@ -429,6 +485,8 @@
     $$('.quiz').forEach(montarQuiz);
     $$('.temporizador').forEach(montarTemporizador);
     $$('.reloj-arena').forEach(montarArena);
+    $$('.video').forEach(montarVideo);
+    vigilarVideos();
     $$('.dia[data-tipo="rubrica"]').forEach(montarRubrica);
     if (window.LibretaSims) window.LibretaSims.montarTodo(document);
     if (IMPRIMIR) { prepararImpresion(); return; }

@@ -169,6 +169,30 @@ a { color: var(--azul); }
 .fuentes-rub ul { padding: 0; margin: 4px 0 0; }
 .pv { color: var(--lacre); font-family: var(--f-etiqueta); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
 
+/* ---------- Editor de rúbricas ---------- */
+.acciones-rubrica { padding: 12px 16px; margin-top: 20px; }
+.acciones-rubrica::before { display: none; }
+.acciones-rubrica .acciones { padding: 0; }
+.ficha .acciones button.principal { background: var(--tinta); color: var(--papel); border-color: var(--tinta); }
+.pestanas { display: flex; gap: 6px; border-bottom: 1.5px solid var(--tinta); margin: 26px 0 22px; }
+.pestanas button { font-family: var(--f-etiqueta); font-size: 13px; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; padding: 9px 18px; background: none; border: 1px solid var(--tinta-suave); border-bottom: 0; color: var(--tinta-suave); }
+.pestanas button[aria-selected="true"] { background: var(--tinta); color: var(--papel); border-color: var(--tinta); }
+.edicion { table-layout: fixed; }
+.edicion th, .edicion td { padding: 6px; }
+.edicion td.crit { width: auto; }
+.edicion input, .edicion textarea { width: 100%; font: 15px/1.35 var(--f-texto); color: var(--tinta); background: var(--papel); border: 1px solid var(--linea); padding: 6px 8px; resize: vertical; letter-spacing: 0; text-transform: none; display: block; }
+.edicion textarea { field-sizing: content; } /* crece con el texto */
+.edicion td.crit textarea { font-family: var(--f-titulo); font-weight: 600; font-size: 16px; margin-bottom: 6px; }
+.edicion input:focus, .edicion textarea:focus { outline: 2px solid var(--ocre); }
+.fila-q { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; }
+.edicion .fila-q { margin: 0; }
+.fila-q input { flex: 1; min-width: 0; }
+.fila-q .quitar { font-size: 20px; line-height: 1; cursor: pointer; background: var(--papel-claro); border: 1px solid var(--linea); color: var(--lacre); padding: 5px 9px; }
+.fila-escala { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.enlace { font: inherit; font-size: 14px; background: none; border: 0; color: var(--lacre); text-decoration: underline; cursor: pointer; padding: 6px 0; }
+.fuente { display: flex; gap: 10px; font-size: 15px; align-items: baseline; }
+.barra-guardar { position: sticky; bottom: 0; background: var(--papel); border-top: 1.5px solid var(--tinta); padding: 14px 0; margin-top: 26px; z-index: 3; }
+
 @media print {
   html { background: #fff; }
   .hoja { box-shadow: none; margin: 0; max-width: none; padding: 0 0 0 0; background: #fff; }

@@ -12,7 +12,7 @@
 <body>
 <main class="hoja">
   <header class="rotulo"><span>Libreta de clases · Nico</span>
-    <nav><a href="#nueva" class="aqui">Nueva clase</a><a href="#biblioteca">Biblioteca</a><a href="rubricas/index.html">Banco de rúbricas</a></nav></header>
+    <nav><a href="#nueva" class="aqui">Nueva clase</a><a href="#biblioteca">Clases</a><a href="#rubricas">Rúbricas</a></nav></header>
 
   <h1>Libreta de clases</h1>
   <p class="bajada">Escribe qué clase vas a dar. Claude genera la presentación con tu diseño y la guarda en la biblioteca.</p>
@@ -39,6 +39,13 @@
     <label class="campo"><span>N.º de la sesión en el curso</span>
       <input type="number" name="sesion" min="1" max="60" placeholder="8"></label>
 
+    <div class="campo ancho"><span>Idioma de la clase</span>
+      <div class="opciones-radio">
+        <label><input type="radio" name="idioma" value="es" checked>Español</label>
+        <label><input type="radio" name="idioma" value="en">Inglés</label>
+      </div>
+      <small class="oculto" id="ayuda-idioma">Folios, notas y rúbrica salen en inglés. Escribe la asignatura como quieres verla en los folios: Cell Biology. Lo demás puedes escribirlo en español.</small></div>
+
     <label class="campo ancho"><span>Macrotema</span>
       <input type="text" name="macrotema" list="macrotemas" required placeholder="Mitosis"></label>
 
@@ -56,6 +63,16 @@
     <div class="campo ancho" id="campo-jat"><span>Material justo a tiempo (lo que compartiste antes de clase)</span>
       <div id="materiales"></div>
       <div><button class="boton claro" type="button" id="agregar-material">+ Agregar otro material</button></div></div>
+
+    <label class="check-grande ancho">
+      <input type="checkbox" name="convideo">
+      <span><b>Incluir videos en la presentación</b>
+        <small id="ayuda-video"></small></span>
+    </label>
+    <div class="campo ancho oculto" id="campo-video"><span>Videos</span>
+      <div id="videos"></div>
+      <small>Sirve un enlace de YouTube o Vimeo, o un archivo guardado en material/videos (por ejemplo, mitosis.mp4). Sin enlace, Claude busca un video sobre lo que escribas.</small>
+      <div><button class="boton claro" type="button" id="agregar-video">+ Agregar otro video</button></div></div>
 
     <label class="campo"><span>Duración</span>
       <select name="duracion"><option>60</option><option selected>90</option><option>120</option><option>180</option></select></label>
@@ -101,6 +118,11 @@
   <div class="aviso hecho oculto" id="hecho" role="status"><p id="hecho-texto"></p><button class="boton claro" type="button" id="deshacer">Deshacer</button></div>
   <div id="lista"></div>
 
+  <!-- ============ RÚBRICAS ============ -->
+  <h2 id="rubricas">Biblioteca de rúbricas</h2>
+  <div class="fichas" id="lista-rubricas"></div>
+  <p style="margin-top: 24px;"><a class="boton" href="rubricas/index.html">Abrir la biblioteca de rúbricas</a> <a class="boton claro" href="rubricas/index.html?nueva=criterios">+ Nueva rúbrica</a></p>
+
   <datalist id="cursos"><option>Biología celular</option><option>Genética</option><option>Ecología</option><option>Entomología</option></datalist>
   <datalist id="macrotemas"></datalist>
 </main>
@@ -133,33 +155,40 @@
     'Trabajo en clase': ['trabajo-clase', 'Resolver un problema en equipos de tres']
   };
 
-  /* Materiales justo a tiempo: los que hagan falta */
-  function agregarMaterial(m) {
+  /* Filas de título y enlace: Materiales justo a tiempo y videos, los que hagan falta */
+  function agregarFila(donde, m) {
+    const video = donde === '#videos';
     const d = document.createElement('div');
     d.className = 'material';
-    d.innerHTML = `<input type="text" class="m-titulo" aria-label="Título del material" placeholder="Título de la lectura o el video">
-      <input type="text" class="m-enlace" aria-label="Enlace o referencia" placeholder="Enlace o referencia">
-      <button type="button" class="quitar" aria-label="Quitar este material">×</button>`;
+    d.innerHTML = `<input type="text" class="m-titulo" aria-label="${video ? 'Qué muestra el video' : 'Título del material'}" placeholder="${video ? 'Título o qué debe mostrar' : 'Título de la lectura o el video'}">
+      <input type="text" class="m-enlace" aria-label="Enlace" placeholder="${video ? 'Enlace o archivo (opcional)' : 'Enlace o referencia'}">
+      <button type="button" class="quitar" aria-label="Quitar esta fila">×</button>`;
     d.querySelector('.m-titulo').value = (m && m.titulo) || '';
     d.querySelector('.m-enlace').value = (m && m.enlace) || '';
-    $('#materiales').appendChild(d);
+    $(donde).appendChild(d);
     return d;
   }
-  const leerMateriales = () => [...document.querySelectorAll('.material')]
+  const leerFilas = donde => [...document.querySelectorAll(donde + ' .material')]
     .map(d => ({ titulo: d.querySelector('.m-titulo').value.trim(), enlace: d.querySelector('.m-enlace').value.trim() }))
     .filter(m => m.titulo || m.enlace);
-  $('#agregar-material').addEventListener('click', () => agregarMaterial().querySelector('input').focus());
-  $('#materiales').addEventListener('click', e => {
-    if (!e.target.closest('.quitar')) return;
-    e.target.closest('.material').remove();
-    if (!$('.material')) agregarMaterial();
-    recordar();
+  [['#agregar-material', '#materiales'], ['#agregar-video', '#videos']].forEach(([boton, donde]) => {
+    $(boton).addEventListener('click', () => agregarFila(donde).querySelector('input').focus());
+    $(donde).addEventListener('click', e => {
+      if (!e.target.closest('.quitar')) return;
+      e.target.closest('.material').remove();
+      if (!$(donde + ' .material')) agregarFila(donde);
+      recordar();
+    });
   });
 
   function sincronizar() {
     const primera = form.primera.checked;
     $('#estructura').innerHTML = 'Estructura: ' + (primera ? PRIMERA : SIGUIENTE);
     $('#campo-jat').classList.toggle('oculto', !primera);
+    $('#ayuda-idioma').classList.toggle('oculto', form.idioma.value !== 'en');
+    $('#campo-video').classList.toggle('oculto', !form.convideo.checked);
+    $('#ayuda-video').textContent = form.convideo.checked ? 'Cada video tiene su propio folio, con lo que hay que observar en las notas.'
+      : 'Sin marcar, la clase no lleva folio de video y ese tiempo va a esquemas y gráficos interactivos.';
     form.temas.required = !primera;
     $('#ayuda-temas').textContent = primera ? 'Opcional en la primera sesión.' : 'Obligatorio: van en la portada, debajo del macrotema.';
     $('#campo-act').classList.toggle('oculto', form.actividad.value === 'Ninguna');
@@ -173,16 +202,17 @@
   try {
     const g = JSON.parse(localStorage.getItem(GUARDADO) || '{}');
     // antes el material era un solo texto
-    (Array.isArray(g.materiales) ? g.materiales : g.jat ? [{ titulo: g.jat }] : []).forEach(agregarMaterial);
+    (Array.isArray(g.materiales) ? g.materiales : g.jat ? [{ titulo: g.jat }] : []).forEach(m => agregarFila('#materiales', m));
+    (g.videos || []).forEach(m => agregarFila('#videos', m));
     Object.entries(g).forEach(([k, v]) => {
       const el = form.elements[k];
       if (!el) return;
       if (el.type === 'checkbox') el.checked = v; else el.value = v;
     });
   } catch (e) {}
-  if (!$('.material')) agregarMaterial();
+  ['#materiales', '#videos'].forEach(d => { if (!$(d + ' .material')) agregarFila(d); });
   function recordar() {
-    const g = { materiales: leerMateriales() };
+    const g = { materiales: leerFilas('#materiales'), videos: leerFilas('#videos') };
     [...form.elements].forEach(el => { if (!el.name) return; if (el.type === 'checkbox') g[el.name] = el.checked; else if (el.type !== 'radio' || el.checked) g[el.name] = el.value; });
     try { localStorage.setItem(GUARDADO, JSON.stringify(g)); } catch (e) {}
   }
@@ -200,13 +230,18 @@
     const temas = f.temas.value.split('\n').map(t => t.trim()).filter(Boolean);
     const r = RUBRICAS.find(x => x.id === f.rubrica.value);
     const L = ['/clase-nico'];
+    L.push(`Idioma: ${f.idioma.value === 'en' ? 'Inglés (todo el texto de los folios y las notas)' : 'Español'}`);
     L.push(`Asignatura: ${mayus(f.curso.value.trim())}`);
     if (f.sesion.value) L.push(`Sesión del curso: ${f.sesion.value}`);
     L.push(`Macrotema: ${mayus(f.macrotema.value.trim())}`);
     L.push(`Primera sesión del macrotema: ${f.primera.checked ? 'Sí (estructura completa con pregunta orientadora en dos rondas)' : 'No (sesión siguiente)'}`);
     if (temas.length) L.push(`Temas de la sesión: ${temas.map(mayus).join('; ')}`);
-    const mat = f.primera.checked ? leerMateriales() : [];
+    const mat = f.primera.checked ? leerFilas('#materiales') : [];
     if (mat.length) L.push(`Material justo a tiempo (${mat.length}):`, ...mat.map((m, i) => `  ${i + 1}. ${[m.titulo, m.enlace].filter(Boolean).join(' | ')}`));
+    const vid = leerFilas('#videos');
+    if (!f.convideo.checked) L.push('Videos: No incluir');
+    else if (!vid.length) L.push('Videos (1):', '  1. Buscar uno que muestre el tema de la sesión');
+    else L.push(`Videos (${vid.length}):`, ...vid.map((m, i) => `  ${i + 1}. ${m.enlace ? [m.titulo, m.enlace].filter(Boolean).join(' | ') : 'Buscar uno que muestre: ' + m.titulo}`));
     L.push(`Duración: ${f.duracion.value} min`);
     L.push(`Nivel: ${mayus(f.nivel.value.trim())}`);
     L.push(`Actividad: ${f.actividad.value}${f.actividad.value !== 'Ninguna' && f.detalle.value.trim() ? '. ' + mayus(f.detalle.value.trim()) : ''}`);
@@ -214,7 +249,7 @@
     if (f.extra.value.trim()) L.push(`Indicaciones: ${mayus(f.extra.value.trim())}`);
     if (APP) {
       $('#generar').disabled = true;
-      await pedir('/api/generar', { macrotema: mayus(f.macrotema.value.trim()), pedido: L.join('\n') });
+      await pedir('/api/generar', { macrotema: mayus(f.macrotema.value.trim()), idioma: f.idioma.value, pedido: L.join('\n') });
       $('#generar').disabled = corriendo;
       return;
     }
@@ -331,7 +366,7 @@
     const r = RUBRICAS.find(x => x.id === c.rubrica);
     const pend = c.pendientes ? `<span class="pendientes">${c.pendientes} pendiente(s): citas por verificar o espacios para imagen o video</span>` : '';
     return `<article class="ficha">
-      <span class="sello ${c.primera ? '' : 'sig'}">${c.primera ? 'Inicio del macrotema' : 'Sesión siguiente'}</span>
+      <span class="sello ${c.primera ? '' : 'sig'}">${c.primera ? 'Inicio del macrotema' : 'Sesión siguiente'}${c.idioma === 'en' ? ' · Inglés' : ''}</span>
       <h4><a class="abrir-ficha" href="${url}" target="_blank">${esc(c.titulo)}</a></h4>
       ${c.temas && c.temas.length ? '<ul class="temas">' + c.temas.map(t => `<li>${esc(t)}</li>`).join('') + '</ul>' : ''}
       <span class="datos">${esc(c.sesion)} · ${esc(c.duracion)} min · ${c.folios} folios${c.fecha ? ' · ' + esc(c.fecha) : ''}${r ? '<br>Rúbrica: ' + esc(r.nombre) : ''}</span>
@@ -423,6 +458,15 @@
       .then(ok => { if (ok) e.target.classList.add('oculto'); });
   });
   pintar();
+
+  /* ---------- Biblioteca de rúbricas ---------- */
+  $('#lista-rubricas').innerHTML = RUBRICAS.map(r => {
+    const n = CLASES.filter(c => c.rubrica === r.id).length;
+    return `<article class="ficha"><span class="sello ${r.criterios ? '' : 'sig'}">${esc(r.instrumento)}</span>
+      <h4><a class="abrir-ficha" href="rubricas/index.html?r=${r.id}">${esc(r.nombre)}</a></h4>
+      <span class="datos">${esc(r.agente.join(', '))} · ${n ? `La usan ${n} clase(s)` : 'Sin usar'}</span>
+      <div class="acciones"><a class="principal" href="rubricas/index.html?r=${r.id}">Ver</a><a href="rubricas/index.html?editar=${r.id}">Editar</a><a href="rubricas/index.html?copiar=${r.id}">Duplicar</a></div></article>`;
+  }).join('');
 })();
 </script>
 </body>

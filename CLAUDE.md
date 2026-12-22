@@ -14,7 +14,7 @@ Completa una vez y no se vuelven a pedir.
 - Institución: [completar]
 - Cursos habituales: Biología celular, Genética, Ecología, Entomología
 - Enfoque: aprendizaje basado en problemas (ABP) y aprendizaje activo
-- Idioma: español de Colombia; a los estudiantes se les habla de “ustedes” en plural y de “tú” cuando la instrucción es individual
+- Idioma: español de Colombia, o inglés si el pedido dice `Idioma: Inglés` (reglas en la sección 6 de la skill). En español, a los estudiantes se les habla de “ustedes” en plural y de “tú” cuando la instrucción es individual
 
 ## Estructura
 
@@ -24,8 +24,8 @@ app/              libreta.pyw (servidor local que ejecuta Claude), libreta.ico; 
 motor/            tokens.css, libreta.css, pagina.css, libreta.js, simulaciones.js  (el sistema; no se edita por clase)
 sistema-diseno/   DISENO.md: paleta, tipografías y reglas de composición
 plantillas/       primera-sesion.html y sesion-siguiente.html
-rubricas/         banco.js (banco de rúbricas por competencias), index.html, fuentes.md
-material/         fotos/, datos/, ejemplos-colombia.md  (lo que la IA genérica no tiene)
+rubricas/         banco.js (banco de rúbricas, JSON que la aplicación edita), index.html y rubricas.js (biblioteca y editor), fuentes.md
+material/         fotos/, videos/, datos/, ejemplos-colombia.md  (lo que la IA genérica no tiene)
 clases/           una carpeta por clase: AAAA-MM-macrotema-sN/index.html + citas.md; biblioteca.js (generado)
 scripts/          revisar-estilo.ps1, actualizar-biblioteca.ps1, exportar-pdf.ps1, crear-acceso-directo.ps1
 ```
@@ -53,7 +53,7 @@ Los cursos se dividen en **macrotemas** (por ejemplo, mitosis) y cada macrotema 
 3. **Pregunta orientadora, 1.ª ronda** (Norman y Schmidt, 1992): de opción múltiple, con **al menos 5 opciones**, ligada al contexto cotidiano de los estudiantes y respondible en **2 minutos**. El estudiante moviliza lo que ya sabe antes de recibir información nueva. Usa la votación del mini-quiz y **no revela** la respuesta.
 4. **Discusión entre pares** con un **reloj de arena de exactamente 4 minutos** (Schmidt, 1995; Crouch y Mazur, 2001).
 5. **Pregunta orientadora, 2.ª ronda:** la misma pregunta, mismas opciones; cada opción muestra sus votos de la 1.ª ronda.
-6. **Explicación formal**, que empieza con un **dato impactante**. El docente es tutor y facilitador (Morales y Landa, 2004): explica con esquemas, dibujos y videos, no con texto. Cada folio de explicación tiene **solo un título, un esquema (o espacio para video o dibujo) y una “Nota:”** de una frase con la idea principal o lo que puede salir en el examen. La **referencia** va en la esquina inferior derecha.
+6. **Explicación formal**, que empieza con un **dato impactante**. El docente es tutor y facilitador (Morales y Landa, 2004): explica con esquemas, dibujos y, si los pide, videos, no con texto. Cada folio de explicación tiene **solo un título, un esquema y una “Nota:”** de una frase con la idea principal o lo que puede salir en el examen. La **referencia** va en la esquina inferior derecha.
 7. **Respuesta explícita:** un folio que dice cuál es la opción correcta y por qué cada una de las incorrectas no lo es.
 8. Si hay laboratorio: protocolo, toma de datos en parejas y datos del grupo en vivo.
 9. **Cierre:** una **pregunta abierta** que dé paso a la siguiente sesión, y las **referencias** en APA 7.
@@ -74,7 +74,8 @@ Sin justo a tiempo ni pregunta orientadora en dos rondas, salvo que el docente l
 
 - Las referencias pedagógicas (Novak, Norman y Schmidt, Schmidt, Crouch y Mazur, Morales y Landa) justifican el diseño: van en las notas del docente y en `citas.md`, no en los folios de los estudiantes.
 - **Toda clase lleva al menos un gráfico interactivo** (`data-sim`) en el que se vean cambios en tiempo real. Si ninguna simulación del motor sirve, se agrega una nueva al motor y al catálogo.
-- **Imágenes solo cuando no se pueden dibujar.** Esquemas, gráficas, tablas y diagramas se crean en SVG o HTML. El espacio `foto-vacia` (y la petición al docente) se deja solo para fotografías reales o videos. Las fotos propias de `material/fotos/` se usan siempre que encajen.
+- **Imágenes solo cuando no se pueden dibujar.** Esquemas, gráficas, tablas y diagramas se crean en SVG o HTML. El espacio `foto-vacia` (y la petición al docente) se deja solo para fotografías reales. Las fotos propias de `material/fotos/` se usan siempre que encajen.
+- **Videos solo si el pedido los trae.** Cada uno va en su folio `video`. Si dice “No incluir” o no los menciona, no hay folio ni espacio para video: Ese esfuerzo va a esquemas y gráficos interactivos.
 - Los folios solo de texto (dato, pregunta abierta) van centrados en la hoja.
 - Si hay laboratorio, se usan los datos reales del grupo en vivo (`data-sim="indice-mitotico"` u otra tabla) y no solo datos de ejemplo.
 - Las rúbricas salen del banco (`rubricas/banco.js`), con enfoque de evaluación por competencias (científica, comunicativa, colaborativa y metacognitiva). Una rúbrica nueva se agrega al banco, no a la clase.

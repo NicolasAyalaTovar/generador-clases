@@ -1,3 +1,5 @@
 ﻿*.pdf
 __pycache__/
 app/registro/
+material/videos/*
+!material/videos/LEEME.md

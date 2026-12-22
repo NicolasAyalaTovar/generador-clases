@@ -74,6 +74,7 @@ strong { font-weight: 600; }
   font-family: var(--f-etiqueta); font-size: 13px; letter-spacing: 0.04em; color: var(--tinta-suave);
 }
 .cita::before { content: "Fuente: "; text-transform: uppercase; letter-spacing: 0.12em; }
+html:lang(en) .cita::before { content: "Source: "; }
 
 /* Nota: la idea principal del folio, lo que puede salir en el examen */
 .nota-clave {
@@ -85,8 +86,9 @@ strong { font-weight: 600; }
 .nota-clave::before {
   content: "Nota:"; font: inherit; font-weight: 800; color: var(--lacre); margin-right: .3em;
 }
+html:lang(en) .nota-clave::before { content: "Note:"; }
 /* el título de una explicación y su esquema; el resto lo pone el docente en el tablero */
-.dia[data-tipo="explicacion"] h2, .dia[data-tipo="dato"] h2 { margin-top: 6px; }
+.dia[data-tipo="explicacion"] h2, .dia[data-tipo="dato"] h2, .dia[data-tipo="video"] h2 { margin-top: 6px; }
 .esquema { display: flex; justify-content: center; align-items: center; height: 400px; }
 .esquema > svg, .esquema > .sim { max-height: 400px; }
 .por-verificar { outline: 2px dashed var(--lacre); outline-offset: 3px; }
@@ -131,6 +133,20 @@ strong { font-weight: 600; }
   display: grid; place-items: center; aspect-ratio: 4 / 3; border: 2px dashed var(--linea);
   font-family: var(--f-etiqueta); font-size: 14px; color: var(--tinta-suave); text-align: center; padding: 20px;
 }
+
+/* Video: portada propia; el reproductor se carga al hacer clic */
+.video {
+  position: relative; width: 736px; height: 414px; margin: 0 auto; background: var(--papel-claro);
+  border: 1px solid var(--tinta); box-shadow: 3px 4px 0 rgba(42, 33, 25, 0.14); display: grid; place-items: center;
+}
+.video iframe, .video video { width: 100%; height: 100%; border: 0; display: block; background: #000; }
+.ver-video { position: absolute; inset: 0; background: none; border: 0; cursor: pointer; display: grid; place-content: center; justify-items: center; gap: 20px; padding: 30px 60px 60px; color: var(--tinta); }
+.ver-video b { font-family: var(--f-titulo); font-weight: 600; font-size: 28px; line-height: 1.2; }
+.ver-video .triangulo { width: 92px; height: 92px; border-radius: 50%; background: var(--lacre); display: grid; place-items: center; }
+.ver-video .triangulo::before { content: ""; border: 18px solid transparent; border-left: 30px solid var(--papel-claro); border-right: 0; margin-left: 8px; }
+.ver-video:hover .triangulo { filter: brightness(1.15); }
+.enlace-video { position: absolute; left: 20px; right: 20px; bottom: 16px; text-align: center; font-family: var(--f-etiqueta); font-size: 13px; color: var(--azul); overflow-wrap: anywhere; }
+.sin-video { font-family: var(--f-etiqueta); font-size: 15px; color: var(--lacre); }
 
 /* ---------- Marca: escarabajo de libreta ---------- */
 .marca { color: var(--tinta); width: 64px; height: auto; }

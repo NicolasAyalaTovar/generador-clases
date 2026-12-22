@@ -15,6 +15,7 @@ window.BIBLIOTECA = [
         "duracion":  60,
         "nivel":  "Primer semestre",
         "rubrica":  "",
+        "idioma":  "es",
         "fecha":  "2026-12",
         "folios":  14,
         "pendientes":  0
@@ -35,6 +36,7 @@ window.BIBLIOTECA = [
         "duracion":  60,
         "nivel":  "Primer semestre",
         "rubrica":  "informe-laboratorio",
+        "idioma":  "es",
         "fecha":  "2026-12",
         "folios":  18,
         "pendientes":  1
@@ -54,6 +56,7 @@ window.BIBLIOTECA = [
         "duracion":  60,
         "nivel":  "Primer semestre",
         "rubrica":  "trabajo-clase",
+        "idioma":  "es",
         "fecha":  "2026-12",
         "folios":  12,
         "pendientes":  0
