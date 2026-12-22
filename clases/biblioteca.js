@@ -38,8 +38,8 @@ window.BIBLIOTECA = [
         "rubrica":  "informe-laboratorio",
         "idioma":  "es",
         "fecha":  "2026-12",
-        "folios":  18,
-        "pendientes":  1
+        "folios":  17,
+        "pendientes":  0
     },
     {
         "carpeta":  "2026-12-mitosis-s2",
