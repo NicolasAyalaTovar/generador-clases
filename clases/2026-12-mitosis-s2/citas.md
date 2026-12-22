@@ -1,4 +1,4 @@
-# Verificación de citas · Mitosis, sesión 2 del macrotema (sesión 8 del curso, 2026-12)
+# Verificación de citas · Mitosis, sesión 2 del macrotema (sesión 2 del curso, 2026-12)
 
 Temas: Meiosis I y meiosis II. Sesión siguiente del macrotema: Sin justo a tiempo ni pregunta orientadora en dos rondas.
 

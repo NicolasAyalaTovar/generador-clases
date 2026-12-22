@@ -1,4 +1,4 @@
-# Verificación de citas · Mitosis, sesión 1 del macrotema (sesión 7 del curso, 2026-12)
+# Verificación de citas · Mitosis, sesión 1 del macrotema (sesión 1 del curso, 2026-12)
 
 ## Contenido (aparecen en los folios y en la lista final)
 
@@ -23,7 +23,8 @@
 
 - Folio 02: Escribir el material justo a tiempo que se compartió.
 - Folio 12: Video de mitosis (es lo único que no se puede dibujar; el folio 10 ahora tiene un esquema).
-- Protocolo del folio 13 (HCl 1 N, 60 °C, 5 min; orceína acética 10 min): Contrastar con la guía oficial del laboratorio.
+- Folio 13: Conseguir una lámina preparada de ápice de raíz de cebolla por pareja y revisar que se vean células en división.
+- Si preparas tú las láminas (notas del folio 13: HCl 1 N, 60 °C, 5 min; orceína acética 10 min): Contrastar el protocolo con la guía oficial del laboratorio.
 - Folio 16: Los datos son de ejemplo y la duración del ciclo (20 h) es un supuesto editable.
 
 La rúbrica del folio 14 (informe-laboratorio) y sus fuentes están en `rubricas/banco.js` y `rubricas/fuentes.md`.
